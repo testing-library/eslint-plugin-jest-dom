@@ -238,6 +238,37 @@ ruleTester.run("prefer-to-have-class", rule, {
       output: `const el = screen.getByText("foo"); expect(el).not.toHaveClass("foo")`,
     },
     {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toEqual(true)`,
+      errors,
+      output: `const el = screen.getByText("foo"); expect(el).toHaveClass("foo")`,
+    },
+    {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toStrictEqual(true)`,
+      errors,
+      output: `const el = screen.getByText("foo"); expect(el).toHaveClass("foo")`,
+    },
+    {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toEqual(false)`,
+      errors,
+      output: `const el = screen.getByText("foo"); expect(el).not.toHaveClass("foo")`,
+    },
+    {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toStrictEqual(false)`,
+      errors,
+      output: `const el = screen.getByText("foo"); expect(el).not.toHaveClass("foo")`,
+    },
+    // we can't tell if the class should be there or not
+    {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toBe(isActive)`,
+      errors,
+      output: null,
+    },
+    {
+      code: `const el = screen.getByText("foo"); expect(el.classList.contains("foo")).toBe()`,
+      errors,
+      output: null,
+    },
+    {
       code: `const el = screen.getByText("foo"); expect(el.classList).not.toContain("bar")`,
       errors,
       output: `const el = screen.getByText("foo"); expect(el).not.toHaveClass("bar")`,
