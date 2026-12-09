@@ -46,6 +46,27 @@ const isAsymmetricMatcher = (node) => {
   return callee.type === "Identifier" && callee.name === "expect";
 };
 
+/**
+ * The boolean that the matcher expects, or `null` when we can't tell,
+ * like in `.toBe(isActive)`
+ */
+const getExpectedBoolean = (matcher, matcherArg) => {
+  if (["toBeTruthy", "toBeTrue"].includes(matcher.name)) {
+    return true;
+  }
+  if (["toBeFalsy", "toBeFalse"].includes(matcher.name)) {
+    return false;
+  }
+  if (
+    ["toBe", "toEqual", "toStrictEqual"].includes(matcher.name) &&
+    matcherArg?.type === "Literal" &&
+    typeof matcherArg.value === "boolean"
+  ) {
+    return matcherArg.value;
+  }
+  return null;
+};
+
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -69,10 +90,13 @@ export const create = (context) => ({
     const matcher = node.callee.property;
     const [matcherArg] = node.arguments;
     const [expectArg] = node.callee.object.arguments;
-    const isTruthy =
-      (matcher.name === "toBe" && matcherArg.value === true) ||
-      matcher.name === "toBeTruthy" ||
-      matcher.name === "toBeTrue";
+    const isTruthy = getExpectedBoolean(matcher, matcherArg);
+
+    // without knowing the expected value we don't know if `.not` is needed
+    if (isTruthy === null) {
+      context.report({ node: matcher, messageId });
+      return;
+    }
 
     context.report({
       node: matcher,
