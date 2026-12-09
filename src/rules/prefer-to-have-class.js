@@ -59,8 +59,7 @@ const getExpectedBoolean = (matcher, matcherArg) => {
   }
   if (
     ["toBe", "toEqual", "toStrictEqual"].includes(matcher.name) &&
-    matcherArg &&
-    matcherArg.type === "Literal" &&
+    matcherArg?.type === "Literal" &&
     typeof matcherArg.value === "boolean"
   ) {
     return matcherArg.value;
