@@ -71,7 +71,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         });
       },
       //expect(getByText('foo').<attribute>).toBeTruthy()
-      "CallExpression[callee.property.name=/toBe(Truthy|Falsy)?|toEqual/][callee.object.callee.name='expect']"(
+      "CallExpression[callee.property.name=/^(toBe(Truthy|Falsy)?|toEqual)$/][callee.object.callee.name='expect']"(
         node,
       ) {
         if (!node.callee.object.arguments.length) {
