@@ -90,6 +90,33 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
           ],
           output: `const el = getByRole('button'); expect(el).${preferred}`,
         },
+        {
+          code: `const el = getByRole('button'); expect(el.${attribute}).toBe(false)`,
+          errors: [
+            {
+              message: `Use ${negatedPreferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `const el = getByRole('button'); expect(el).${negatedPreferred}`,
+        },
+        {
+          code: `const el = getByRole('button'); expect(el.${attribute}).toBe(expected)`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: null,
+        },
+        {
+          code: `expect(getByText('foo').${attribute}).toEqual(expected)`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: null,
+        },
       ];
 
   // covers partial matchers for aria-<attribute>=mixed

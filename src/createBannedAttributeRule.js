@@ -83,6 +83,10 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         } = node.callee.object;
         const matcher = node.callee.property.name;
         const matcherArg = node.arguments.length && node.arguments[0].value;
+        const isComparison = matcher === "toBe" || matcher === "toEqual";
+        // we can't know if a value like `toBe(isChecked)` is `true` or `false`
+        const isUnknownValue =
+          isComparison && node.arguments[0]?.type !== "Literal";
         if (!attributes.some((attr) => attr === name)) {
           return;
         }
@@ -95,8 +99,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         }
         const isNegated =
           matcher.endsWith("Falsy") ||
-          ((matcher === "toBe" || matcher === "toEqual") &&
-            matcherArg !== true);
+          (isComparison && !isUnknownValue && matcherArg !== true);
         const correctFunction = getCorrectFunctionFor(
           node.callee.object,
           isNegated,
@@ -104,13 +107,19 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         context.report({
           node,
           message: `Use ${correctFunction}() instead of checking .${name} directly`,
-          fix: (fixer) => [
-            fixer.removeRange([object.range[1], property.range[1]]),
-            fixer.replaceTextRange(
-              [node.callee.property.range[0], node.range[1]],
-              `${correctFunction}()`,
-            ),
-          ],
+          fix: (fixer) => {
+            if (isUnknownValue) {
+              return null;
+            }
+
+            return [
+              fixer.removeRange([object.range[1], property.range[1]]),
+              fixer.replaceTextRange(
+                [node.callee.property.range[0], node.range[1]],
+                `${correctFunction}()`,
+              ),
+            ];
+          },
         });
       },
       "CallExpression[callee.property.name=/toHaveProperty|toHaveAttribute/][callee.object.property.name='not'][callee.object.object.callee.name='expect']"(
