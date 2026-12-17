@@ -8,6 +8,13 @@ import { getSourceCode } from "../context";
 // Rule Definition
 //------------------------------------------------------------------------------
 const camelCase = (str) => str.replace(/-([a-z])/g, (c) => c[1].toUpperCase());
+// A custom property name starts with -- and camelCase() would leave a leading
+// dash, so it can't be written as an object key (and toHaveStyle can't read
+// one from an object literal).
+const isCustomProperty = (styleName) =>
+  styleName.type === "Literal" &&
+  typeof styleName.value === "string" &&
+  styleName.value.startsWith("--");
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -171,7 +178,8 @@ export const create = (context) => {
       if (
         typeof styleValue.value !== "number" &&
         !(styleValue.value instanceof RegExp) &&
-        styleName.type !== "Identifier"
+        styleName.type !== "Identifier" &&
+        !isCustomProperty(styleName)
       ) {
         fix = (fixer) => {
           return [
@@ -212,7 +220,8 @@ export const create = (context) => {
 
       if (
         typeof styleName.value !== "number" &&
-        styleName.type !== "Identifier"
+        styleName.type !== "Identifier" &&
+        !isCustomProperty(styleName)
       ) {
         fix = (fixer) => {
           return [

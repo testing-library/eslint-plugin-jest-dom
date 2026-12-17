@@ -97,6 +97,16 @@ ruleTester.run("prefer-to-have-style", rule, {
       output: `expect(el).not.toHaveStyle({scrollSnapType: "x mandatory"})`,
     },
     {
+      code: `expect(el.style["--my-var"]).toBe("red")`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(el.style["--my-var"]).not.toBe("red")`,
+      errors,
+      output: null,
+    },
+    {
       code: `expect(el.style).toContain("background-color")`,
       errors,
       output: `expect(el).toHaveStyle({backgroundColor: expect.anything()})`,
