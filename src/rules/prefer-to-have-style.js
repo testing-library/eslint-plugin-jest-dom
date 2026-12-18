@@ -8,12 +8,15 @@ import { getSourceCode } from "../context";
 // Rule Definition
 //------------------------------------------------------------------------------
 const camelCase = (str) => str.replace(/-([a-z])/g, (c) => c[1].toUpperCase());
-// A custom property name starts with -- and camelCase() would leave a leading
-// dash, so it has to stay quoted when written as an object key.
-const isCustomProperty = (styleName) =>
+// A property name starting with a dash (a custom property like --my-var, or a
+// vendor prefix like -webkit-transform) keeps a leading dash after camelCase(),
+// so it has to be quoted when written as an object key.
+const isDashPrefixed = (styleName) =>
   styleName.type === "Literal" &&
   typeof styleName.value === "string" &&
-  styleName.value.startsWith("--");
+  styleName.value.startsWith("-");
+const isCustomProperty = (styleName) =>
+  isDashPrefixed(styleName) && styleName.value.startsWith("--");
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -27,9 +30,12 @@ export const meta = {
 export const create = (context) => {
   function getReplacementObjectProperty(styleName) {
     if (styleName.type === "Literal") {
-      return isCustomProperty(styleName)
-        ? JSON.stringify(styleName.value)
-        : camelCase(styleName.value);
+      const name = isCustomProperty(styleName)
+        ? styleName.value
+        : isDashPrefixed(styleName)
+          ? `-${camelCase(styleName.value.slice(1))}`
+          : camelCase(styleName.value);
+      return isDashPrefixed(styleName) ? JSON.stringify(name) : name;
     }
 
     return `[${getSourceCode(context).getText(styleName)}]`;
