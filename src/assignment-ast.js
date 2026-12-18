@@ -37,7 +37,7 @@ export function getInnerNodeFrom(context, node, expression) {
 export function getAssignmentForIdentifier(context, node, identifierName) {
   const variable = getScope(context, node).set.get(identifierName);
 
-  if (!variable) {
+  if (!variable || variable.defs.length === 0) {
     return;
   }
   const init = variable.defs[0].node.init;

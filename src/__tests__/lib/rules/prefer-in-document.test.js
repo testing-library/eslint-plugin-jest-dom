@@ -88,6 +88,9 @@ const valid = [
   it('should be defined', () => {
     expect(useBoolean).toBeDefined();
   })`,
+  `function helper() {
+    expect(arguments).toBeDefined();
+  }`,
   `const span = foo('foo') as HTMLSpanElement`,
   `const rtl = render()
   const stars = rtl.container.querySelector('div').children
