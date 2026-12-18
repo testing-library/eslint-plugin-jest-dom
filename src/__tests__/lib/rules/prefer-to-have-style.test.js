@@ -99,12 +99,12 @@ ruleTester.run("prefer-to-have-style", rule, {
     {
       code: `expect(el.style["--my-var"]).toBe("red")`,
       errors,
-      output: null,
+      output: `expect(el).toHaveStyle({"--my-var": "red"})`,
     },
     {
       code: `expect(el.style["--my-var"]).not.toBe("red")`,
       errors,
-      output: null,
+      output: `expect(el).not.toHaveStyle({"--my-var": "red"})`,
     },
     {
       code: `expect(el.style).toContain("background-color")`,
