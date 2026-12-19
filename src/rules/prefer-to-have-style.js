@@ -15,8 +15,6 @@ const isDashPrefixed = (styleName) =>
   styleName.type === "Literal" &&
   typeof styleName.value === "string" &&
   styleName.value.startsWith("-");
-const isCustomProperty = (styleName) =>
-  isDashPrefixed(styleName) && styleName.value.startsWith("--");
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -30,12 +28,9 @@ export const meta = {
 export const create = (context) => {
   function getReplacementObjectProperty(styleName) {
     if (styleName.type === "Literal") {
-      const name = isCustomProperty(styleName)
-        ? styleName.value
-        : isDashPrefixed(styleName)
-          ? `-${camelCase(styleName.value.slice(1))}`
-          : camelCase(styleName.value);
-      return isDashPrefixed(styleName) ? JSON.stringify(name) : name;
+      return isDashPrefixed(styleName)
+        ? JSON.stringify(styleName.value)
+        : camelCase(styleName.value);
     }
 
     return `[${getSourceCode(context).getText(styleName)}]`;

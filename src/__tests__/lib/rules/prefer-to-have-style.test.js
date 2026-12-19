@@ -109,7 +109,7 @@ ruleTester.run("prefer-to-have-style", rule, {
     {
       code: `expect(el.style["-webkit-transform"]).toBe("x")`,
       errors,
-      output: `expect(el).toHaveStyle({"-webkitTransform": "x"})`,
+      output: `expect(el).toHaveStyle({"-webkit-transform": "x"})`,
     },
     {
       code: `expect(el.style).toContain("--my-var")`,
