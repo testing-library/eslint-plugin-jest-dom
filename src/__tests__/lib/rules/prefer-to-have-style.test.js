@@ -97,6 +97,46 @@ ruleTester.run("prefer-to-have-style", rule, {
       output: `expect(el).not.toHaveStyle({scrollSnapType: "x mandatory"})`,
     },
     {
+      code: `expect(el.style["--my-var"]).toBe("red")`,
+      errors,
+      output: `expect(el).toHaveStyle({"--my-var": "red"})`,
+    },
+    {
+      code: `expect(el.style["--my-var"]).not.toBe("red")`,
+      errors,
+      output: `expect(el).not.toHaveStyle({"--my-var": "red"})`,
+    },
+    {
+      code: `expect(el.style["-webkit-transform"]).toBe("x")`,
+      errors,
+      output: `expect(el).toHaveStyle({"-webkit-transform": "x"})`,
+    },
+    {
+      code: `expect(el.style).toContain("--my-var")`,
+      errors,
+      output: `expect(el).toHaveStyle({"--my-var": expect.anything()})`,
+    },
+    {
+      code: `expect(el.style).not.toContain("--my-var")`,
+      errors,
+      output: `expect(el).not.toHaveStyle({"--my-var": expect.anything()})`,
+    },
+    {
+      code: `expect(el.style).toHaveProperty("--my-var", "red")`,
+      errors,
+      output: `expect(el).toHaveStyle({"--my-var": "red"})`,
+    },
+    {
+      code: `expect(el.style).not.toHaveProperty("--my-var", "red")`,
+      errors,
+      output: `expect(el).not.toHaveStyle({"--my-var": "red"})`,
+    },
+    {
+      code: `expect(el.style[0]).toBe("--my-var")`,
+      errors,
+      output: `expect(el).toHaveStyle({"--my-var": expect.anything()})`,
+    },
+    {
       code: `expect(el.style).toContain("background-color")`,
       errors,
       output: `expect(el).toHaveStyle({backgroundColor: expect.anything()})`,

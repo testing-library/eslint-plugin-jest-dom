@@ -8,6 +8,13 @@ import { getSourceCode } from "../context";
 // Rule Definition
 //------------------------------------------------------------------------------
 const camelCase = (str) => str.replace(/-([a-z])/g, (c) => c[1].toUpperCase());
+// A property name starting with a dash (a custom property like --my-var, or a
+// vendor prefix like -webkit-transform) keeps a leading dash after camelCase(),
+// so it has to be quoted when written as an object key.
+const isDashPrefixed = (styleName) =>
+  styleName.type === "Literal" &&
+  typeof styleName.value === "string" &&
+  styleName.value.startsWith("-");
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -21,16 +28,18 @@ export const meta = {
 export const create = (context) => {
   function getReplacementObjectProperty(styleName) {
     if (styleName.type === "Literal") {
-      return camelCase(styleName.value);
+      return isDashPrefixed(styleName)
+        ? JSON.stringify(styleName.value)
+        : camelCase(styleName.value);
     }
 
     return `[${getSourceCode(context).getText(styleName)}]`;
   }
   function getReplacementStyleParam(styleName, styleValue) {
     return styleName.type === "Literal"
-      ? `{${camelCase(styleName.value)}: ${getSourceCode(context).getText(
-          styleValue,
-        )}}`
+      ? `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
+          context,
+        ).getText(styleValue)}}`
       : `${getSourceCode(context).getText(styleName).slice(0, -1)}: ${
           styleValue.type === "TemplateLiteral"
             ? getSourceCode(context).getText(styleValue).substring(1)
@@ -104,7 +113,7 @@ export const create = (context) => {
             fixer.replaceText(
               styleName,
               styleName.type === "Literal"
-                ? `{${camelCase(styleName.value)}: expect.anything()}`
+                ? `{${getReplacementObjectProperty(styleName)}: expect.anything()}`
                 : getSourceCode(context).getText(styleName),
             ),
           ];
@@ -128,7 +137,7 @@ export const create = (context) => {
             fixer.replaceText(
               styleName,
               styleName.type === "Literal"
-                ? `{${camelCase(styleName.value)}: expect.anything()}`
+                ? `{${getReplacementObjectProperty(styleName)}: expect.anything()}`
                 : getSourceCode(context).getText(styleName),
             ),
           ];
