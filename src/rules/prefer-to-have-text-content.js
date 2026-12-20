@@ -41,7 +41,7 @@ export const create = (context) => ({
                       .toString()
                       .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
                   ).toString()
-              : `new RegExp(${expectedArgSource})`,
+              : expectedArgSource,
           ),
         ];
       },
@@ -101,7 +101,7 @@ export const create = (context) => ({
                     .toString()
                     .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
                 ).toString()
-            : `new RegExp(${expectedArgSource})`,
+            : expectedArgSource,
         ),
       ],
     });
