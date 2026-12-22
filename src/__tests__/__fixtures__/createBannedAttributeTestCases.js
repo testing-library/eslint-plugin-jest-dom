@@ -73,6 +73,24 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
           output: `expect(getByText('foo')).${negatedPreferred}`,
         },
         {
+          code: `expect(getByText('foo').${attribute}).toBeTrue()`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `expect(getByText('foo')).${preferred}`,
+        },
+        {
+          code: `expect(getByText('foo').${attribute}).toBeFalse()`,
+          errors: [
+            {
+              message: `Use ${negatedPreferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `expect(getByText('foo')).${negatedPreferred}`,
+        },
+        {
           code: `const el = getByText('foo'); expect(el.${attribute}).toBe(true)`,
           errors: [
             {
@@ -211,7 +229,6 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
       ...(/-/.test(attribute)
         ? []
         : [
-            `expect(getByText('foo').${attribute}).toBeFalse()`,
             `expect(getByText('foo').${attribute}).toBeDefined()`,
             `expect(getByText('foo').${attribute}).toBeUndefined()`,
             `expect(getByText('foo').${attribute}).toBeNull()`,
