@@ -25,12 +25,27 @@ export const meta = {
 };
 
 export const create = (context) => {
-  // replaces the whole matcher call, as its arguments can end with a comma
-  const replaceMatcher = (fixer, matcherCall) =>
-    fixer.replaceTextRange(
-      [matcherCall.callee.property.range[0], matcherCall.range[1]],
-      "toHaveFocus()",
+  // removes everything between the parentheses, as the arguments can end with a comma
+  const replaceMatcher = (fixer, matcherCall) => {
+    const openingParen = getSourceCode(context).getTokenAfter(
+      matcherCall.callee,
+      (token) => token.value === "(",
     );
+
+    return [
+      fixer.replaceText(matcherCall.callee.property, "toHaveFocus"),
+      fixer.replaceTextRange(
+        [openingParen.range[0], matcherCall.range[1]],
+        "()",
+      ),
+    ];
+  };
+
+  const getElementText = (element) => {
+    const text = getSourceCode(context).getText(element);
+
+    return element.type === "SequenceExpression" ? `(${text})` : text;
+  };
 
   const reportActual = (node, matcherCall) => {
     const [element] = matcherCall.arguments;
@@ -43,8 +58,8 @@ export const create = (context) => {
       node: node.parent,
       message: `Use toHaveFocus instead of checking activeElement`,
       fix: (fixer) => [
-        fixer.replaceText(node, getSourceCode(context).getText(element)),
-        replaceMatcher(fixer, matcherCall),
+        fixer.replaceText(node, getElementText(element)),
+        ...replaceMatcher(fixer, matcherCall),
       ],
     });
   };
