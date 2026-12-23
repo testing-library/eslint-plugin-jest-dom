@@ -2,7 +2,27 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
-import { getSourceCode } from "../context";
+import { getScope, getSourceCode } from "../context";
+
+// A regex with the g or y flag keeps `lastIndex` between `.test()` calls.
+// toMatch makes its own copy, but toHaveTextContent uses the one it gets,
+// so a shared regex like that is copied with `new RegExp()`.
+const isStatefulRegex = (context, node) => {
+  if (node.type !== "Identifier") {
+    return false;
+  }
+  let scope = getScope(context, node);
+  while (scope && !scope.set.has(node.name)) {
+    scope = scope.upper;
+  }
+  const init = scope?.set.get(node.name).defs[0]?.node.init;
+  // `/error/g`, `new RegExp("error", "g")` or `RegExp("error", "g")`
+  const flags =
+    init?.callee?.name === "RegExp"
+      ? init.arguments[1]?.value
+      : init?.regex?.flags;
+  return /[gy]/.test(flags ?? "");
+};
 
 export const meta = {
   docs: {
@@ -41,7 +61,9 @@ export const create = (context) => ({
                       .toString()
                       .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
                   ).toString()
-              : expectedArgSource,
+              : isStatefulRegex(context, expectedArg)
+                ? `new RegExp(${expectedArgSource})`
+                : expectedArgSource,
           ),
         ];
       },
@@ -101,7 +123,9 @@ export const create = (context) => ({
                     .toString()
                     .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
                 ).toString()
-            : expectedArgSource,
+            : isStatefulRegex(context, expectedArg)
+              ? `new RegExp(${expectedArgSource})`
+              : expectedArgSource,
         ),
       ],
     });

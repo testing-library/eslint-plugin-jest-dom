@@ -228,5 +228,69 @@ ruleTester.run("prefer-to-have-text-content", rule, {
       ],
       output: "expect(element).not.toHaveTextContent(price)",
     },
+    {
+      // toHaveTextContent calls `.test()` on the regex it gets, so a shared
+      // regex with the g or y flag is copied to keep each check independent.
+      code: "const ERR = /error/gi; expect(element.textContent).toMatch(ERR)",
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output:
+        "const ERR = /error/gi; expect(element).toHaveTextContent(new RegExp(ERR))",
+    },
+    {
+      code: "const ERR = /error/y; it('x', () => { expect(element.textContent).not.toMatch(ERR) })",
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output:
+        "const ERR = /error/y; it('x', () => { expect(element).not.toHaveTextContent(new RegExp(ERR)) })",
+    },
+    {
+      code: `const ERR = new RegExp("error", "g"); expect(element.textContent).toMatch(ERR)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `const ERR = new RegExp("error", "g"); expect(element).toHaveTextContent(new RegExp(ERR))`,
+    },
+    {
+      code: `const ERR = RegExp("error", "g"); expect(element.textContent).toMatch(ERR)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `const ERR = RegExp("error", "g"); expect(element).toHaveTextContent(new RegExp(ERR))`,
+    },
+    {
+      code: `const ERR = new RegExp("error"); expect(element.textContent).toMatch(ERR)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `const ERR = new RegExp("error"); expect(element).toHaveTextContent(ERR)`,
+    },
+    {
+      code: "const ERR = /error/i; expect(element.textContent).toMatch(ERR)",
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: "const ERR = /error/i; expect(element).toHaveTextContent(ERR)",
+    },
   ],
 });
