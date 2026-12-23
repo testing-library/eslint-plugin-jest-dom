@@ -6,7 +6,7 @@
 import { FlatCompatRuleTester as RuleTester } from "../../rule-tester";
 import * as rule from "../../../rules/prefer-focus";
 
-const ruleTester = new RuleTester();
+const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2017 } });
 ruleTester.run("prefer-focus", rule, {
   valid: [
     `expect().toBe(true)`,
@@ -14,6 +14,8 @@ ruleTester.run("prefer-focus", rule, {
     `expect(input).toHaveFocus();`,
     `expect(document.activeElement).toBeNull()`,
     `expect(document.activeElement).not.toBeNull()`,
+    `expect(document.activeElement).toBe()`,
+    `expect(document.activeElement).not.toBe()`,
   ],
 
   invalid: [
@@ -135,6 +137,116 @@ ruleTester.run("prefer-focus", rule, {
         },
       ],
       output: "expect(foo).toHaveFocus()",
+    },
+    {
+      code: `expect(document.activeElement).toBe(foo,)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(foo).toHaveFocus()`,
+    },
+    {
+      code: `expect(document.activeElement).not.toBe(foo,)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(foo).not.toHaveFocus()`,
+    },
+    {
+      code: `expect(document.activeElement).toBe(getByText('Foo'),)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(getByText('Foo')).toHaveFocus()`,
+    },
+    {
+      code: `expect(document.activeElement).not.toBe(getByText('Foo'),)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(getByText('Foo')).not.toHaveFocus()`,
+    },
+    {
+      code: `expect(foo).toBe(document.activeElement,)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(foo).toHaveFocus()`,
+    },
+    {
+      code: `expect(foo).not.toBe(document.activeElement,)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(foo).not.toHaveFocus()`,
+    },
+    {
+      code: `expect(document.activeElement).toBe(
+  screen.getByRole('button', { name: 'Save' }),
+)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus()`,
+    },
+    {
+      code: `expect((document.activeElement)).toBe(getByText('Foo'))`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect((getByText('Foo'))).toHaveFocus()`,
+    },
+    {
+      code: `(expect(foo).toBe)(document.activeElement)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `(expect(foo).toHaveFocus)()`,
+    },
+    {
+      code: `(expect(document.activeElement).toBe)(foo)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `(expect(foo).toHaveFocus)()`,
+    },
+    {
+      code: `(expect(document.activeElement).not.toBe)(foo,)`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `(expect(foo).not.toHaveFocus)()`,
+    },
+    {
+      code: `expect(document.activeElement).toBe((first, foo))`,
+      errors: [
+        {
+          message: "Use toHaveFocus instead of checking activeElement",
+        },
+      ],
+      output: `expect((first, foo)).toHaveFocus()`,
     },
   ],
 });
