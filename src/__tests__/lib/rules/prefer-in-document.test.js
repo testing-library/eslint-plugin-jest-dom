@@ -619,6 +619,27 @@ const invalid = [
      span = getByText('foo') as HTMLSpanElement
   expect(span).toBeInTheDocument()`,
   ),
+  // the variable holds an array that is used elsewhere, so *AllBy* has to stay
+  invalidCase(
+    `const rows = screen.getAllByRole('row');
+  expect(rows).toBeTruthy();
+  fireEvent.click(rows[0]);`,
+    null,
+  ),
+  invalidCase(
+    `const rows = queryAllByRole('row');
+  expect(rows).not.toBeNull();
+  expect(rows).toHaveLength(3);`,
+    null,
+  ),
+  invalidCase(
+    `const row = screen.getByRole('row');
+  expect(row).toBeTruthy();
+  fireEvent.click(row);`,
+    `const row = screen.getByRole('row');
+  expect(row).toBeInTheDocument();
+  fireEvent.click(row);`,
+  ),
 ];
 
 const ruleTester = new RuleTester({
