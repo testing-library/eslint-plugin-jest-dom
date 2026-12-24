@@ -410,5 +410,16 @@ ruleTester.run("prefer-to-have-class", rule, {
       code: `const el = screen.getByText("foo"); expect(el.classList.value).toBe(null)`,
       errors,
     },
+    // no autofix, the matcher doesn't accept asymmetric matchers
+    {
+      code: `const el = screen.getByText("foo"); expect(el.className).not.toEqual(expect.stringContaining("bar"))`,
+      errors,
+      output: null,
+    },
+    {
+      code: `const el = screen.getByText("foo"); expect(el.className).toEqual(expect.not.stringContaining("bar"))`,
+      errors,
+      output: null,
+    },
   ],
 });

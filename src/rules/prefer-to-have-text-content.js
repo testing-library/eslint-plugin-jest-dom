@@ -3,6 +3,7 @@
  * @author Ben Monro
  */
 import { getSourceCode } from "../context";
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 
 export const meta = {
   docs: {
@@ -53,13 +54,19 @@ export const create = (context) => ({
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
-      fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
-        fixer.replaceTextRange(
-          node.parent.parent.property.range,
-          "toHaveTextContent",
-        ),
-      ],
+      fix: (fixer) => {
+        // toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`
+        if (node.parent.parent.parent.arguments.some(isAsymmetricMatcher)) {
+          return null;
+        }
+        return [
+          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.replaceTextRange(
+            node.parent.parent.property.range,
+            "toHaveTextContent",
+          ),
+        ];
+      },
     });
   },
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
@@ -68,13 +75,20 @@ export const create = (context) => ({
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
-      fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
-        fixer.replaceTextRange(
-          node.parent.parent.parent.property.range,
-          "toHaveTextContent",
-        ),
-      ],
+      fix: (fixer) => {
+        if (
+          node.parent.parent.parent.parent.arguments.some(isAsymmetricMatcher)
+        ) {
+          return null;
+        }
+        return [
+          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.replaceTextRange(
+            node.parent.parent.parent.property.range,
+            "toHaveTextContent",
+          ),
+        ];
+      },
     });
   },
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toContain$|toMatch$/]`](
