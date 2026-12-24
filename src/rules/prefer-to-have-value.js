@@ -5,6 +5,7 @@
 
 import { getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -25,6 +26,10 @@ export const meta = {
 const messageId = "use-to-have-value";
 
 export const create = (context) => {
+  // toHaveValue doesn't accept a matcher like `expect.stringContaining()`
+  const hasUnsupportedMatcher = (node) =>
+    node.arguments.some(isAsymmetricMatcher);
+
   function isValidQueryNode(nodeWithValueProp) {
     const { query, queryArg, isDTLQuery } = getQueryNodeFrom(
       context,
@@ -53,6 +58,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
               fixer.remove(valueProp),
@@ -78,6 +86,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
               fixer.remove(getSourceCode(context).getTokenAfter(valueProp)),
@@ -104,6 +115,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               fixer.removeRange([
                 getSourceCode(context).getTokenBefore(valueProp).range[0],
@@ -131,6 +145,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
               fixer.remove(getSourceCode(context).getTokenAfter(valueProp)),
@@ -155,6 +172,9 @@ export const create = (context) => {
         node,
 
         fix(fixer) {
+          if (hasUnsupportedMatcher(node)) {
+            return null;
+          }
           return [
             fixer.replaceText(matcher, "toHaveValue"),
             fixer.removeRange([prop.range[0], value.range[0]]),

@@ -178,5 +178,31 @@ ruleTester.run("prefer-to-have-value", rule, {
       errors,
       output: `const element = screen.getByRole("textbox"); expect(element).not.toHaveValue("foo");`,
     },
+    // no autofix, the matcher doesn't accept asymmetric matchers
+    {
+      code: `expect(screen.getByRole("textbox").value).toEqual(expect.stringContaining("foo"))`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByRole("textbox").value).not.toEqual(expect.stringContaining("foo"))`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByRole("textbox")['aria-valuenow']).toEqual(expect.any(String))`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByRole("textbox")['aria-valuenow']).not.toEqual(expect.any(String))`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("value", expect.stringContaining("foo"))`,
+      errors,
+      output: null,
+    },
   ],
 });

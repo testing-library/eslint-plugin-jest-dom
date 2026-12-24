@@ -265,5 +265,11 @@ ruleTester.run("prefer-to-have-style", rule, {
         );
       `,
     },
+    // no autofix, the matcher doesn't accept asymmetric matchers
+    {
+      code: `expect(el).toHaveAttribute("style", expect.stringContaining("color: red"))`,
+      errors,
+      output: null,
+    },
   ],
 });
