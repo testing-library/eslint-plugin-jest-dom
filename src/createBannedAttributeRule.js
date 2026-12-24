@@ -143,6 +143,15 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
               return null;
             }
 
+            // `.not.toHaveAttribute("disabled", "false")` also passes when the
+            // attribute isn't there
+            if (
+              incorrectFunction === "toHaveAttribute" &&
+              correctFunction === preferred
+            ) {
+              return null;
+            }
+
             return fixer.replaceTextRange(
               [node.callee.object.property.range[0], node.range[1]],
               `${correctFunction}()`,

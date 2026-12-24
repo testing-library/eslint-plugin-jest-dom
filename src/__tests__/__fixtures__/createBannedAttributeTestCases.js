@@ -422,7 +422,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
             message: `Use ${preferred} instead of not.toHaveAttribute("${attribute}", "false")`,
           },
         ],
-        output: `expect(getByText("foo")).${preferred}`,
+        output: null,
       },
       {
         code: `expect(getByText("foo")).not.toHaveProperty("${attribute}", false)`,
