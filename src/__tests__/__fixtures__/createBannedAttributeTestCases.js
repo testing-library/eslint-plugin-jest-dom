@@ -118,6 +118,24 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
           output: `const el = getByRole('button'); expect(el).${negatedPreferred}`,
         },
         {
+          code: `expect(getByText('foo').${attribute}, 'a message').toBe(true)`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `expect(getByText('foo'), 'a message').${preferred}`,
+        },
+        {
+          code: `expect(getByText('foo').${attribute}, 'a message').toBe(false)`,
+          errors: [
+            {
+              message: `Use ${negatedPreferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `expect(getByText('foo'), 'a message').${negatedPreferred}`,
+        },
+        {
           code: `const el = getByRole('button'); expect(el.${attribute}).toBe(expected)`,
           errors: [
             {
@@ -134,6 +152,30 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
             },
           ],
           output: null,
+        },
+      ];
+
+  // covers boolean attributes set to their own name, like disabled="disabled"
+  const ownNameChecks = /-/.test(attribute)
+    ? []
+    : [
+        {
+          code: `expect(getByText("foo")).toHaveAttribute("${attribute}", "${attribute}")`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of toHaveAttribute("${attribute}", "${attribute}")`,
+            },
+          ],
+          output: `expect(getByText("foo")).${preferred}`,
+        },
+        {
+          code: `expect(getByText("foo")).not.toHaveAttribute("${attribute}", "${attribute}")`,
+          errors: [
+            {
+              message: `Use ${negatedPreferred} instead of not.toHaveAttribute("${attribute}", "${attribute}")`,
+            },
+          ],
+          output: `expect(getByText("foo")).${negatedPreferred}`,
         },
       ];
 
@@ -246,6 +288,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
     invalid: [
       ...doubleNegativeCases,
       ...directChecks,
+      ...ownNameChecks,
       ...mixedChecks,
       {
         code: `const el = screen.getByText("foo"); expect(el).toHaveProperty('${attribute}', true)`,
@@ -370,7 +413,43 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
             message: `Use ${negatedPreferred} instead of not.toHaveProperty('${attribute}', foo)`,
           },
         ],
-        output: `const el = screen.getByText("foo"); expect(el).${negatedPreferred}`,
+        output: null,
+      },
+      {
+        code: `expect(getByText("foo")).not.toHaveAttribute("${attribute}", "false")`,
+        errors: [
+          {
+            message: `Use ${preferred} instead of not.toHaveAttribute("${attribute}", "false")`,
+          },
+        ],
+        output: `expect(getByText("foo")).${preferred}`,
+      },
+      {
+        code: `expect(getByText("foo")).not.toHaveProperty("${attribute}", false)`,
+        errors: [
+          {
+            message: `Use ${preferred} instead of not.toHaveProperty("${attribute}", false)`,
+          },
+        ],
+        output: `expect(getByText("foo")).${preferred}`,
+      },
+      {
+        code: `expect(getByText("foo")).not.toHaveAttribute("${attribute}", "true")`,
+        errors: [
+          {
+            message: `Use ${negatedPreferred} instead of not.toHaveAttribute("${attribute}", "true")`,
+          },
+        ],
+        output: `expect(getByText("foo")).${negatedPreferred}`,
+      },
+      {
+        code: `expect(getByText("foo")).not.toHaveProperty("${attribute}", true)`,
+        errors: [
+          {
+            message: `Use ${negatedPreferred} instead of not.toHaveProperty("${attribute}", true)`,
+          },
+        ],
+        output: `expect(getByText("foo")).${negatedPreferred}`,
       },
       {
         code: `const el = getByRole("button", { name: 'My Button' }); expect(el).toHaveProperty('${attribute}', foo)`,
