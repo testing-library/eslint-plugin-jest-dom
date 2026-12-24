@@ -7,7 +7,7 @@
 
 import { queries } from "../queries";
 import { getAssignmentForIdentifier } from "../assignment-ast";
-import { getSourceCode } from "../context";
+import { getScope, getSourceCode } from "../context";
 
 export const meta = {
   type: "suggestion",
@@ -72,6 +72,12 @@ function getDTLQueryIdentifierNode(callExpressionNode) {
   return callExpressionNode.callee.property;
 }
 
+/** Whether the variable is also used outside of this assertion */
+function isUsedElsewhere(context, identifier) {
+  const variable = getScope(context, identifier).set.get(identifier.name);
+  return variable.references.filter((ref) => ref.isRead()).length > 1;
+}
+
 export const create = (context) => {
   const alternativeMatchers =
     /^(toHaveLength|toBeDefined|toBeNil|toBeNullable|toBeNull|toBe|toEqual|toBeTruthy|toBeFalsy)$/;
@@ -100,6 +106,7 @@ export const create = (context) => {
     matcherArguments,
     negatedMatcher,
     expect,
+    variableNode,
   }) {
     if (matcherNode.parent.parent.type !== "CallExpression") {
       return;
@@ -188,6 +195,15 @@ export const create = (context) => {
         messageId: "use-document",
         loc: matcherNode.loc,
         fix(fixer) {
+          // `rows[0]` breaks when `rows` is no longer an array
+          if (
+            variableNode &&
+            query.includes("All") &&
+            isUsedElsewhere(context, variableNode)
+          ) {
+            return null;
+          }
+
           const operations = [];
 
           // Remove any arguments in the matcher
@@ -283,6 +299,7 @@ export const create = (context) => {
         matcherNode,
         matcherArguments,
         expect,
+        variableNode: node.object.object.arguments[0],
       });
     },
     // const foo = <query> expect(foo).<matcher>
@@ -311,6 +328,7 @@ export const create = (context) => {
         queryNode: queryIdentifierNode,
         matcherNode,
         matcherArguments,
+        variableNode: node.object.arguments[0],
       });
     },
     // expect(await <query>).<matcher>
