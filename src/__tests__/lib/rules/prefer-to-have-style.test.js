@@ -16,6 +16,11 @@ ruleTester.run("prefer-to-have-style", rule, {
     `expect(el.style[1]).toEqual({})`,
     `expect(element.style[0]).toBe(new RegExp('reg'));`,
     `expect(el).toHaveAttribute("style")`,
+    // custom matchers like the ones from jest-extended
+    `expect(el.style.fontFamily).toEqualCaseInsensitive("arial")`,
+    `expect(el.style.fontFamily).not.toEqualCaseInsensitive("arial")`,
+    `expect(el.style["font-family"]).toEqualCaseInsensitive("arial")`,
+    `expect(el.style["font-family"]).not.toEqualCaseInsensitive("arial")`,
     `React.useLayoutEffect(() => {
       if (foo) {
         document.body.setAttribute("style", "foo");

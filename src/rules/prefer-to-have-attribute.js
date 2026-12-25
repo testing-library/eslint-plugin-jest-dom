@@ -61,7 +61,7 @@ export const create = (context) => ({
       ],
     });
   },
-  [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
+  [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
     const arg = node.parent.parent.parent.arguments;

@@ -55,6 +55,12 @@ ruleTester.run("prefer-to-have-class", rule, {
     `const el = getFoo(); expect(el).toHaveProperty("className", "foo: bar")`,
     `const el = getFoo(); expect(el).not.toHaveProperty("className", "foo: bar")`,
     `const el = getFoo(); expect(el).toHaveProperty("className",expect.stringContaining("foo"))`,
+    // custom matchers like the ones from jest-extended
+    `const el = screen.getByText("foo"); expect(el.className).toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.className).not.toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.className).toEqualCaseInsensitive(expect.stringContaining("bar"))`,
+    `const el = screen.getByText("foo"); expect(el.classList[0]).toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.classList[0]).not.toEqualCaseInsensitive("bar")`,
   ],
   invalid: [
     {

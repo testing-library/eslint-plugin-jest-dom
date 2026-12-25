@@ -23,6 +23,8 @@ ruleTester.run("prefer-to-have-attribute", rule, {
     "expect(element.getAttributeNode()).toBeNull()",
     `expect(element.getAttribute('foo')).toBeGreaterThan(2)`,
     `expect(element.getAttribute('foo')).toBeLessThan(2)`,
+    // custom matchers like the ones from jest-extended
+    `expect(element.getAttribute('foo')).toEqualCaseInsensitive('bar')`,
   ],
 
   invalid: [
