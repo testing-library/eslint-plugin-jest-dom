@@ -22,6 +22,9 @@ ruleTester.run("prefer-to-have-text-content", rule, {
     `expect(string).toBe("foo")`,
     `expect(element).toHaveTextContent("foo")`,
     `expect(container.lastNode).toBe("foo")`,
+    // custom matchers like the ones from jest-extended
+    `expect(element.textContent).toEqualIgnoringWhitespace("foo bar")`,
+    `expect(element.textContent).not.toEqualIgnoringWhitespace("foo bar")`,
   ],
 
   invalid: [

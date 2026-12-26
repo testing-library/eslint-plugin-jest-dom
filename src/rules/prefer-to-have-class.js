@@ -121,7 +121,7 @@ export const create = (context) => ({
   },
 
   //expect(el.classList[0]).toBe("bar")
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.object.property.name=classList][callee.object.arguments.0.computed=true][callee.property.name=/toBe$|to(Strict)?Equal|toContain/][arguments.0.type=/Literal$/]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.object.property.name=classList][callee.object.arguments.0.computed=true][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/][arguments.0.type=/Literal$/]`](
     node,
   ) {
     const [classValue] = node.arguments;
@@ -157,7 +157,7 @@ export const create = (context) => ({
   },
 
   //expect(el.classList[0]).not.toBe("bar")
-  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.object.property.name=classList][callee.object.object.arguments.0.computed=true][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal|toContain/][arguments.0.type=/Literal$/]`](
+  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.object.property.name=classList][callee.object.object.arguments.0.computed=true][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/][arguments.0.type=/Literal$/]`](
     node,
   ) {
     if (!isClassListIndex(node.callee.object.object.arguments[0])) {
@@ -224,7 +224,7 @@ export const create = (context) => ({
   },
 
   //expect(el.className | el.classList).toBe("bar") / toStrict?Equal / toContain
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/toBe$|to(Strict)?Equal|toContain/]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/]`](
     node,
   ) {
     const checkedProp = node.callee.object.arguments[0].property;
@@ -269,7 +269,7 @@ export const create = (context) => ({
   },
 
   //expect(el.className | el.classList).toEqual(expect.stringContaining("foo") | objectContaining) / toStrictEqual
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/to(Strict)?Equal/][arguments.0.callee.object.name=expect]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/to(Strict)?Equal$/][arguments.0.callee.object.name=expect]`](
     node,
   ) {
     const className = node.callee.object.arguments[0].property;
@@ -302,7 +302,7 @@ export const create = (context) => ({
   },
 
   //expect(screen.getByRole("button").className | classList).not.toBe("foo"); / toStrict?Equal / toContain
-  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.property.name=/class(Name|List)/][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal|toContain/]`](
+  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.property.name=/class(Name|List)/][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/]`](
     node,
   ) {
     const className = node.callee.object.object.arguments[0].property;

@@ -64,7 +64,7 @@ export const create = (context) => {
           ]),
       });
     },
-    [`MemberExpression[property.name = 'innerHTML'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal/]`](
+    [`MemberExpression[property.name = 'innerHTML'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal$/]`](
       node,
     ) {
       const args = node.parent.parent.parent.arguments[0];

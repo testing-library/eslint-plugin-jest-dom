@@ -31,6 +31,8 @@ ruleTester.run("prefer-empty", rule, {
     `expect(element.innerHTML).not.toBe(foo.bar)`,
     `expect(element.innerHTML).not.toBe('foo')`,
     `expect(element.innerHTML).not.toBe(foo)`,
+    // custom matchers like the ones from jest-extended
+    `expect(element.innerHTML).toEqualIgnoringWhitespace("")`,
     "expect(statusText.innerHTML).toBe(`${value}%`)",
     "expect(statusText.innerHTML).not.toBe(`${value}%`)",
     "expect(statusText.innerHTML).toBe(`value`)",
