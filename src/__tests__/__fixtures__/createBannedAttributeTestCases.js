@@ -55,6 +55,15 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
     ? []
     : [
         {
+          code: `const el = getByRole("button"); expect((el).${attribute}).toBe(true)`,
+          errors: [
+            {
+              message: `Use ${preferred} instead of checking .${attribute} directly`,
+            },
+          ],
+          output: `const el = getByRole("button"); expect((el)).${preferred}`,
+        },
+        {
           code: `expect(getByText('foo').${attribute}).toBeTruthy()`,
           errors: [
             {

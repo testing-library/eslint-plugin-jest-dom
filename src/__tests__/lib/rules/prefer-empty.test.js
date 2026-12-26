@@ -53,6 +53,27 @@ ruleTester.run("prefer-empty", rule, {
 
   invalid: [
     {
+      code: `expect((element).innerHTML === '').toBe(true)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect((element).innerHTML).toBe('')`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect((element).firstChild).not.toBeNull()`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).not.toBeEmptyDOMElement()`,
+    },
+    {
       code: `expect(element.innerHTML === '').toBe(true)`,
       errors: [
         {

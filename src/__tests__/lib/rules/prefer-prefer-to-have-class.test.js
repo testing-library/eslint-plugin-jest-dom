@@ -64,6 +64,26 @@ ruleTester.run("prefer-to-have-class", rule, {
   ],
   invalid: [
     {
+      code: `expect((getByRole("button")).className).toBe("foo")`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect((getByRole("button")).className).toEqual(expect.stringContaining("foo"))`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo")`,
+    },
+    {
+      code: `expect((getByRole("button")).className).not.toBe("foo")`,
+      errors,
+      output: `expect((getByRole("button"))).not.toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect((getByRole("button")).classList.contains("foo")).toBe(true)`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo")`,
+    },
+    {
       code: `expect(screen.getByRole("button").className).toBe("foo")`,
       errors,
       output: `expect(screen.getByRole("button")).toHaveClass("foo", { exact: true })`,

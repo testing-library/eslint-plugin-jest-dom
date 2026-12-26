@@ -29,6 +29,20 @@ ruleTester.run("prefer-to-have-attribute", rule, {
 
   invalid: [
     {
+      code: `expect((element).getAttribute('foo')).toBe('bar')`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect((element)).toHaveAttribute('foo', 'bar')`,
+    },
+    {
+      code: `expect((element).hasAttribute('foo')).toBe(true)`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on hasAttribute" },
+      ],
+      output: `expect((element)).toHaveAttribute('foo')`,
+    },
+    {
       code: `expect(element.getAttribute('foo')).toMatch(/bar/);`,
       errors: [
         {

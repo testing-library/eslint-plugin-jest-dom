@@ -3,7 +3,7 @@
  * @author Ben Monro
  */
 
-import { getQueryNodeFrom } from "../assignment-ast";
+import { getEndWithParens, getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 //------------------------------------------------------------------------------
@@ -103,7 +103,10 @@ export const create = (context) => ({
       messageId,
       fix(fixer) {
         return [
-          fixer.removeRange([checkedProp.range[1], expectArg.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, checkedProp),
+            expectArg.range[1],
+          ]),
 
           fixer.replaceText(matcher, `${isTruthy ? "" : "not."}toHaveClass`),
           matcherArg
@@ -143,7 +146,7 @@ export const create = (context) => ({
         }
         return [
           fixer.removeRange([
-            classNameProp.object.range[1],
+            getEndWithParens(context, classNameProp.object),
             expectArg.range[1],
           ]),
           fixer.replaceText(matcher, "toHaveClass"),
@@ -255,7 +258,10 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([classNameProp.range[1], checkedProp.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            checkedProp.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             classValue,
@@ -290,7 +296,10 @@ export const create = (context) => ({
           return;
         }
         return [
-          fixer.removeRange([classNameProp.range[1], className.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            className.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             node.arguments[0],
@@ -323,7 +332,10 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([classNameProp.range[1], className.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            className.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             classValue,

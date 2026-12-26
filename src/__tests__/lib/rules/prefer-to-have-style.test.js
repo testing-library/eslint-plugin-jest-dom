@@ -35,6 +35,21 @@ ruleTester.run("prefer-to-have-style", rule, {
   ],
   invalid: [
     {
+      code: `expect((el).style.foo).toBe("bar")`,
+      errors,
+      output: `expect((el)).toHaveStyle({foo:"bar"})`,
+    },
+    {
+      code: `expect((el).style["foo"]).not.toBe("bar")`,
+      errors,
+      output: `expect((el)).not.toHaveStyle({foo: "bar"})`,
+    },
+    {
+      code: `expect((el).style).toHaveProperty("foo", "bar")`,
+      errors,
+      output: `expect((el)).toHaveStyle({foo: "bar"})`,
+    },
+    {
       code: `expect(a.style).toHaveProperty('transform')`,
       errors,
     },

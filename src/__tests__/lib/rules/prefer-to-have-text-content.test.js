@@ -29,6 +29,26 @@ ruleTester.run("prefer-to-have-text-content", rule, {
 
   invalid: [
     {
+      code: `expect((element).textContent).toBe("foo")`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect((element)).toHaveTextContent("foo")`,
+    },
+    {
+      code: `expect((element).textContent).not.toBe("foo")`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect((element)).not.toHaveTextContent("foo")`,
+    },
+    {
       code: 'expect(element.textContent).toBe("foo")',
       errors: [
         {

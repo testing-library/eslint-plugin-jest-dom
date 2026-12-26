@@ -1,4 +1,4 @@
-import { getQueryNodeFrom } from "./assignment-ast";
+import { getEndWithParens, getQueryNodeFrom } from "./assignment-ast";
 
 export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
   (context) => {
@@ -114,7 +114,10 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
             }
 
             return [
-              fixer.removeRange([object.range[1], property.range[1]]),
+              fixer.removeRange([
+                getEndWithParens(context, object),
+                property.range[1],
+              ]),
               fixer.replaceTextRange(
                 [node.callee.property.range[0], node.range[1]],
                 `${correctFunction}()`,
