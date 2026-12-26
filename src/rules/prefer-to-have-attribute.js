@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 //------------------------------------------------------------------------------
@@ -27,7 +28,10 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([node.callee.object.range[1], node.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.callee.object),
+          node.range[1],
+        ]),
         fixer.replaceTextRange(
           [
             node.parent.parent.property.range[0],
@@ -48,7 +52,10 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([node.callee.object.range[1], node.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.callee.object),
+          node.range[1],
+        ]),
         fixer.replaceText(node.parent.parent.property, "toHaveAttribute"),
         fixer.replaceText(
           node.parent.parent.parent.arguments[0],
@@ -83,7 +90,10 @@ export const create = (context) => ({
             );
 
         return [
-          fixer.removeRange([node.callee.object.range[1], node.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.callee.object),
+            node.range[1],
+          ]),
           fixer.replaceText(
             node.parent.parent.property,
             `${isNull ? "not." : ""}toHaveAttribute`,
@@ -117,7 +127,10 @@ export const create = (context) => ({
         node: node.parent,
         message: `Use toHaveAttribute instead of asserting on hasAttribute`,
         fix: (fixer) => [
-          fixer.removeRange([node.callee.object.range[1], node.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.callee.object),
+            node.range[1],
+          ]),
           fixer.replaceText(
             node.parent.parent.property,
             `${
@@ -146,7 +159,10 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on hasAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([node.callee.object.range[1], node.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.callee.object),
+          node.range[1],
+        ]),
         fixer.replaceTextRange(
           [
             node.parent.parent.property.range[0],

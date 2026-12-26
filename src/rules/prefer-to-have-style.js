@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveStyle over checking element style
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 //------------------------------------------------------------------------------
@@ -60,7 +61,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], styleName.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              styleName.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -84,7 +88,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], styleName.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              styleName.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -108,7 +115,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -132,7 +142,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -171,7 +184,10 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      const startOfStyleMemberExpression = node.object.range[1];
+      const startOfStyleMemberExpression = getEndWithParens(
+        context,
+        node.object,
+      );
       const endOfStyleMemberExpression =
         node.parent.parent.arguments[0].range[1];
 
@@ -226,7 +242,7 @@ export const create = (context) => {
         fix = (fixer) => {
           return [
             fixer.removeRange([
-              node.object.range[1],
+              getEndWithParens(context, node.object),
               endOfStyleMemberExpression,
             ]),
             fixer.replaceText(matcher, "toHaveStyle"),
@@ -262,7 +278,10 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],
@@ -294,7 +313,10 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],
