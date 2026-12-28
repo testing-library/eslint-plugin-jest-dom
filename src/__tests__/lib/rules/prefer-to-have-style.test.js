@@ -21,6 +21,18 @@ ruleTester.run("prefer-to-have-style", rule, {
     `expect(el.style.fontFamily).not.toEqualCaseInsensitive("arial")`,
     `expect(el.style["font-family"]).toEqualCaseInsensitive("arial")`,
     `expect(el.style["font-family"]).not.toEqualCaseInsensitive("arial")`,
+    // an empty string means that the style is not set on the element, while
+    // toHaveStyle checks the computed style
+    `expect(el.style.display).toBe("")`,
+    `expect(el.style.display).toEqual('')`,
+    "expect(el.style.display).toStrictEqual(``)",
+    `expect(el.style.display).not.toBe("")`,
+    `expect(el.style["background-color"]).toBe("")`,
+    `expect(el.style["background-color"]).not.toBe("")`,
+    `expect(el.style[0]).toBe("")`,
+    `expect(el.style).toHaveProperty("display", "")`,
+    `expect(el.style).not.toHaveProperty("display", "")`,
+    `expect(el).toHaveAttribute("style", "")`,
     `React.useLayoutEffect(() => {
       if (foo) {
         document.body.setAttribute("style", "foo");

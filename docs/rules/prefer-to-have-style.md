@@ -34,6 +34,8 @@ Examples of **correct** code for this rule:
 expect(el).toHaveStyle({ foo: "bar" });
 expect(el.style).toMatchSnapshot();
 expect(el.style).toEqual(foo);
+// not set on the element, which toHaveStyle can't check
+expect(el.style.foo).toBe("");
 ```
 
 ## When Not To Use It
