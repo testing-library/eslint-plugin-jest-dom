@@ -16,6 +16,12 @@ const isDashPrefixed = (styleName) =>
   styleName.type === "Literal" &&
   typeof styleName.value === "string" &&
   styleName.value.startsWith("-");
+// `el.style.foo` is an empty string when the style is not set on the element.
+// toHaveStyle can't check that, as it uses the computed style.
+const isEmptyString = (node) =>
+  node.type === "TemplateLiteral"
+    ? node.expressions.length === 0 && node.quasis[0].value.cooked === ""
+    : node.value === "";
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -56,6 +62,10 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       context.report({
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
@@ -83,6 +93,10 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const styleValue = node.parent.parent.parent.parent.parent.arguments[0];
       const matcher = node.parent.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       context.report({
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
@@ -162,6 +176,10 @@ export const create = (context) => {
     [`CallExpression[callee.property.name=toHaveAttribute][arguments.0.value=style][arguments.1][callee.object.callee.name=expect]`](
       node,
     ) {
+      if (isEmptyString(node.arguments[1])) {
+        return;
+      }
+
       context.report({
         node: node.arguments[0],
         message: "Use toHaveStyle instead of asserting on element style",
@@ -184,6 +202,10 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       const startOfStyleMemberExpression = getEndWithParens(
         context,
         node.object,
@@ -230,6 +252,10 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       const endOfStyleMemberExpression =
         node.parent.parent.arguments[0].range[1];
 
@@ -266,6 +292,9 @@ export const create = (context) => {
     ) {
       const [styleName, styleValue] = node.parent.parent.parent.arguments;
       const matcher = node.parent.parent.property;
+      if (styleValue && isEmptyString(styleValue)) {
+        return;
+      }
 
       context.report({
         node: node.property,
@@ -301,6 +330,9 @@ export const create = (context) => {
       const [styleName, styleValue] =
         node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
+      if (styleValue && isEmptyString(styleValue)) {
+        return;
+      }
 
       context.report({
         node: node.property,
