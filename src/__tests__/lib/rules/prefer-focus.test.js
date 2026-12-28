@@ -14,6 +14,8 @@ ruleTester.run("prefer-focus", rule, {
     `expect(input).toHaveFocus();`,
     `expect(document.activeElement).toBeNull()`,
     `expect(document.activeElement).not.toBeNull()`,
+    `foo(expect(document.activeElement).toBe)`,
+    `expect(document.activeElement).toBe`,
     `expect(document.activeElement).toBe()`,
     `expect(document.activeElement).not.toBe()`,
   ],

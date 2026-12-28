@@ -47,10 +47,11 @@ export const create = (context) => {
     return element.type === "SequenceExpression" ? `(${text})` : text;
   };
 
-  const reportActual = (node, matcherCall) => {
-    const [element] = matcherCall.arguments;
+  const reportActual = (node, matcher) => {
+    const matcherCall = matcher.parent;
 
-    if (!element) {
+    // bail if the matcher is not being called with at least one argument
+    if (matcherCall.callee !== matcher || matcherCall.arguments.length === 0) {
       return;
     }
 
@@ -58,7 +59,7 @@ export const create = (context) => {
       node: node.parent,
       message: `Use toHaveFocus instead of checking activeElement`,
       fix: (fixer) => [
-        fixer.replaceText(node, getElementText(element)),
+        fixer.replaceText(node, getElementText(matcherCall.arguments[0])),
         ...replaceMatcher(fixer, matcherCall),
       ],
     });
@@ -79,7 +80,7 @@ export const create = (context) => {
           `MemberExpression${variant}[property.name='activeElement'][parent.parent.object.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/to(Be|(Strict)?Equal)$/]`,
       )
       .join(", ")](node) {
-      reportActual(node, node.parent.parent.parent.parent);
+      reportActual(node, node.parent.parent.parent);
     },
     [variantsOfDoc
       .map(
@@ -95,7 +96,7 @@ export const create = (context) => {
           `MemberExpression${variant}[property.name='activeElement'][parent.callee.name='expect'][parent.parent.property.name=/to(Be|(Strict)?Equal)$/]`,
       )
       .join(", ")](node) {
-      reportActual(node, node.parent.parent.parent);
+      reportActual(node, node.parent.parent);
     },
     [variantsOfDoc
       .map(
