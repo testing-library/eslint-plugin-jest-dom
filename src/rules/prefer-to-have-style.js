@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveStyle over checking element style
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 //------------------------------------------------------------------------------
@@ -15,6 +16,12 @@ const isDashPrefixed = (styleName) =>
   styleName.type === "Literal" &&
   typeof styleName.value === "string" &&
   styleName.value.startsWith("-");
+// `el.style.foo` is an empty string when the style is not set on the element.
+// toHaveStyle can't check that, as it uses the computed style.
+const isEmptyString = (node) =>
+  node.type === "TemplateLiteral"
+    ? node.expressions.length === 0 && node.quasis[0].value.cooked === ""
+    : node.value === "";
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -49,18 +56,25 @@ export const create = (context) => {
 
   return {
     //expect(el.style.foo).toBe("bar");
-    [`MemberExpression[property.name=style][parent.computed=false][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/][parent.parent.parent.parent.arguments.0.type=/((Template)?Literal)|Identifier/][parent.parent.callee.name=expect]`](
+    [`MemberExpression[property.name=style][parent.computed=false][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.parent.parent.arguments.0.type=/((Template)?Literal)|Identifier/][parent.parent.callee.name=expect]`](
       node,
     ) {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       context.report({
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], styleName.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              styleName.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -73,18 +87,25 @@ export const create = (context) => {
       });
     },
     //expect(el.style.foo).not.toBe("bar");
-    [`MemberExpression[property.name=style][parent.computed=false][parent.parent.parent.property.name=not][parent.parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/][parent.parent.parent.parent.parent.arguments.0.type=/(((Template)?Literal)|Identifier)$/][parent.parent.callee.name=expect]`](
+    [`MemberExpression[property.name=style][parent.computed=false][parent.parent.parent.property.name=not][parent.parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.parent.parent.parent.arguments.0.type=/(((Template)?Literal)|Identifier)$/][parent.parent.callee.name=expect]`](
       node,
     ) {
       const styleName = node.parent.property;
       const styleValue = node.parent.parent.parent.parent.parent.arguments[0];
       const matcher = node.parent.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       context.report({
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], styleName.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              styleName.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -108,7 +129,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -132,7 +156,10 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -149,6 +176,10 @@ export const create = (context) => {
     [`CallExpression[callee.property.name=toHaveAttribute][arguments.0.value=style][arguments.1][callee.object.callee.name=expect]`](
       node,
     ) {
+      if (isEmptyString(node.arguments[1])) {
+        return;
+      }
+
       context.report({
         node: node.arguments[0],
         message: "Use toHaveStyle instead of asserting on element style",
@@ -165,13 +196,20 @@ export const create = (context) => {
     },
 
     //expect(el.style["foo-bar"]).toBe("baz")
-    [`MemberExpression[property.name=style][parent.computed=true][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/][parent.parent.parent.parent.arguments.0.type=/((Template)?Literal|Identifier)/][parent.parent.callee.name=expect]`](
+    [`MemberExpression[property.name=style][parent.computed=true][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.parent.parent.arguments.0.type=/((Template)?Literal|Identifier)/][parent.parent.callee.name=expect]`](
       node,
     ) {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      const startOfStyleMemberExpression = node.object.range[1];
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
+      const startOfStyleMemberExpression = getEndWithParens(
+        context,
+        node.object,
+      );
       const endOfStyleMemberExpression =
         node.parent.parent.arguments[0].range[1];
 
@@ -208,12 +246,16 @@ export const create = (context) => {
       });
     },
     //expect(el.style["foo-bar"]).not.toBe("baz")
-    [`MemberExpression[property.name=style][parent.computed=true][parent.parent.parent.property.name=not][parent.parent.parent.parent.parent.callee.property.name=/toBe$|to(Strict)?Equal/][parent.parent.parent.parent.parent.arguments.0.type=/(Template)?Literal/][parent.parent.callee.name=expect]`](
+    [`MemberExpression[property.name=style][parent.computed=true][parent.parent.parent.property.name=not][parent.parent.parent.parent.parent.callee.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.parent.parent.parent.arguments.0.type=/(Template)?Literal/][parent.parent.callee.name=expect]`](
       node,
     ) {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.parent.property;
+      if (isEmptyString(styleValue)) {
+        return;
+      }
+
       const endOfStyleMemberExpression =
         node.parent.parent.arguments[0].range[1];
 
@@ -226,7 +268,7 @@ export const create = (context) => {
         fix = (fixer) => {
           return [
             fixer.removeRange([
-              node.object.range[1],
+              getEndWithParens(context, node.object),
               endOfStyleMemberExpression,
             ]),
             fixer.replaceText(matcher, "toHaveStyle"),
@@ -250,6 +292,9 @@ export const create = (context) => {
     ) {
       const [styleName, styleValue] = node.parent.parent.parent.arguments;
       const matcher = node.parent.parent.property;
+      if (styleValue && isEmptyString(styleValue)) {
+        return;
+      }
 
       context.report({
         node: node.property,
@@ -262,7 +307,10 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],
@@ -282,6 +330,9 @@ export const create = (context) => {
       const [styleName, styleValue] =
         node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
+      if (styleValue && isEmptyString(styleValue)) {
+        return;
+      }
 
       context.report({
         node: node.property,
@@ -294,7 +345,10 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([node.object.range[1], node.property.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.object),
+              node.property.range[1],
+            ]),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],

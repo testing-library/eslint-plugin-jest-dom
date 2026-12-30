@@ -2,6 +2,7 @@
  * @fileoverview Prefer toBeEmpty over checking innerHTML
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 export const meta = {
@@ -31,7 +32,10 @@ export const create = (context) => {
         fix:
           node.parent.parent.parent.arguments[0] &&
           ((fixer) => [
-            fixer.removeRange([node.left.object.range[1], node.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.left.object),
+              node.range[1],
+            ]),
             fixer.replaceText(
               node.parent.parent.property,
               Boolean(node.parent.parent.parent.arguments[0].value) ===
@@ -52,7 +56,10 @@ export const create = (context) => {
         fix:
           node.parent.parent.parent.arguments[0] &&
           ((fixer) => [
-            fixer.removeRange([node.left.object.range[1], node.range[1]]),
+            fixer.removeRange([
+              getEndWithParens(context, node.left.object),
+              node.range[1],
+            ]),
             fixer.replaceText(
               node.parent.parent.property,
               Boolean(node.parent.parent.parent.arguments[0].value) ===
@@ -64,7 +71,7 @@ export const create = (context) => {
           ]),
       });
     },
-    [`MemberExpression[property.name = 'innerHTML'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal/]`](
+    [`MemberExpression[property.name = 'innerHTML'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal$/]`](
       node,
     ) {
       const args = node.parent.parent.parent.arguments[0];
@@ -77,7 +84,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
           fixer.remove(node.parent.parent.parent.arguments[0]),
         ],
@@ -96,7 +106,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
@@ -112,7 +125,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
         ],
       });
@@ -128,7 +144,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
@@ -144,7 +163,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
@@ -163,7 +185,10 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
           fixer.remove(node.parent.parent.parent.arguments[0]),
         ],

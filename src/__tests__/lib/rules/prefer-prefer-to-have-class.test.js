@@ -55,8 +55,34 @@ ruleTester.run("prefer-to-have-class", rule, {
     `const el = getFoo(); expect(el).toHaveProperty("className", "foo: bar")`,
     `const el = getFoo(); expect(el).not.toHaveProperty("className", "foo: bar")`,
     `const el = getFoo(); expect(el).toHaveProperty("className",expect.stringContaining("foo"))`,
+    // custom matchers like the ones from jest-extended
+    `const el = screen.getByText("foo"); expect(el.className).toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.className).not.toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.className).toEqualCaseInsensitive(expect.stringContaining("bar"))`,
+    `const el = screen.getByText("foo"); expect(el.classList[0]).toEqualCaseInsensitive("bar")`,
+    `const el = screen.getByText("foo"); expect(el.classList[0]).not.toEqualCaseInsensitive("bar")`,
   ],
   invalid: [
+    {
+      code: `expect((getByRole("button")).className).toBe("foo")`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect((getByRole("button")).className).toEqual(expect.stringContaining("foo"))`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo")`,
+    },
+    {
+      code: `expect((getByRole("button")).className).not.toBe("foo")`,
+      errors,
+      output: `expect((getByRole("button"))).not.toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect((getByRole("button")).classList.contains("foo")).toBe(true)`,
+      errors,
+      output: `expect((getByRole("button"))).toHaveClass("foo")`,
+    },
     {
       code: `expect(screen.getByRole("button").className).toBe("foo")`,
       errors,
