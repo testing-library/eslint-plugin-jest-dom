@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 export const meta = {
@@ -26,7 +27,10 @@ export const create = (context) => ({
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
         return [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceTextRange(
             node.parent.parent.property.range,
             "toHaveTextContent",
@@ -47,14 +51,17 @@ export const create = (context) => ({
       },
     });
   },
-  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
+  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.object),
+          node.property.range[1],
+        ]),
         fixer.replaceTextRange(
           node.parent.parent.property.range,
           "toHaveTextContent",
@@ -62,14 +69,17 @@ export const create = (context) => ({
       ],
     });
   },
-  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
+  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.object),
+          node.property.range[1],
+        ]),
         fixer.replaceTextRange(
           node.parent.parent.parent.property.range,
           "toHaveTextContent",
@@ -86,7 +96,10 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.object),
+          node.property.range[1],
+        ]),
         fixer.replaceTextRange(
           node.parent.parent.parent.property.range,
           "toHaveTextContent",

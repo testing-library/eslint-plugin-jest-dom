@@ -1,5 +1,5 @@
 import { queries } from "./queries";
-import { getScope } from "./context";
+import { getScope, getSourceCode } from "./context";
 
 /**
  * Gets the inner relevant node (CallExpression, Identity, et al.) given a generic expression node
@@ -90,4 +90,12 @@ export function getQueryNodeFrom(context, nodeWithValueProp) {
   const isDTLQuery = queries.includes(query);
 
   return { queryArg, query, isDTLQuery };
+}
+
+/** The end of `node` including any parentheses around it, which aren't part of its range */
+export function getEndWithParens(context, node) {
+  const next = getSourceCode(context).getTokenAfter(node, {
+    filter: (token) => token.value !== ")",
+  });
+  return getSourceCode(context).getTokenBefore(next).range[1];
 }
