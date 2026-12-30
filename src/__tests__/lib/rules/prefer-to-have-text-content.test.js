@@ -22,9 +22,32 @@ ruleTester.run("prefer-to-have-text-content", rule, {
     `expect(string).toBe("foo")`,
     `expect(element).toHaveTextContent("foo")`,
     `expect(container.lastNode).toBe("foo")`,
+    // custom matchers like the ones from jest-extended
+    `expect(element.textContent).toEqualIgnoringWhitespace("foo bar")`,
+    `expect(element.textContent).not.toEqualIgnoringWhitespace("foo bar")`,
   ],
 
   invalid: [
+    {
+      code: `expect((element).textContent).toBe("foo")`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect((element)).toHaveTextContent("foo")`,
+    },
+    {
+      code: `expect((element).textContent).not.toBe("foo")`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect((element)).not.toHaveTextContent("foo")`,
+    },
     {
       code: 'expect(element.textContent).toBe("foo")',
       errors: [
@@ -219,6 +242,27 @@ ruleTester.run("prefer-to-have-text-content", rule, {
     },
     {
       code: `expect(element.textContent).not.toEqual(expect.stringContaining("foo"))`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    // no autofix, the matcher isn't called here
+    {
+      code: `const check = expect(element.textContent).toEqual; check("foo");`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `const check = expect(element.textContent).not.toEqual; check("foo");`,
       errors: [
         {
           message:

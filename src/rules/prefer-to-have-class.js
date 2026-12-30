@@ -3,7 +3,7 @@
  * @author Ben Monro
  */
 
-import { getQueryNodeFrom } from "../assignment-ast";
+import { getEndWithParens, getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
 import { isAsymmetricMatcher } from "../asymmetric-matcher";
 
@@ -92,7 +92,10 @@ export const create = (context) => ({
       messageId,
       fix(fixer) {
         return [
-          fixer.removeRange([checkedProp.range[1], expectArg.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, checkedProp),
+            expectArg.range[1],
+          ]),
 
           fixer.replaceText(matcher, `${isTruthy ? "" : "not."}toHaveClass`),
           matcherArg
@@ -110,7 +113,7 @@ export const create = (context) => ({
   },
 
   //expect(el.classList[0]).toBe("bar")
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.object.property.name=classList][callee.object.arguments.0.computed=true][callee.property.name=/toBe$|to(Strict)?Equal|toContain/][arguments.0.type=/Literal$/]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.object.property.name=classList][callee.object.arguments.0.computed=true][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/][arguments.0.type=/Literal$/]`](
     node,
   ) {
     const [classValue] = node.arguments;
@@ -132,7 +135,7 @@ export const create = (context) => ({
         }
         return [
           fixer.removeRange([
-            classNameProp.object.range[1],
+            getEndWithParens(context, classNameProp.object),
             expectArg.range[1],
           ]),
           fixer.replaceText(matcher, "toHaveClass"),
@@ -146,7 +149,7 @@ export const create = (context) => ({
   },
 
   //expect(el.classList[0]).not.toBe("bar")
-  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.object.property.name=classList][callee.object.object.arguments.0.computed=true][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal|toContain/][arguments.0.type=/Literal$/]`](
+  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.object.property.name=classList][callee.object.object.arguments.0.computed=true][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/][arguments.0.type=/Literal$/]`](
     node,
   ) {
     if (!isClassListIndex(node.callee.object.object.arguments[0])) {
@@ -213,7 +216,7 @@ export const create = (context) => ({
   },
 
   //expect(el.className | el.classList).toBe("bar") / toStrict?Equal / toContain
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/toBe$|to(Strict)?Equal|toContain/]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/]`](
     node,
   ) {
     const checkedProp = node.callee.object.arguments[0].property;
@@ -247,7 +250,10 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([classNameProp.range[1], checkedProp.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            checkedProp.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             classValue,
@@ -261,7 +267,7 @@ export const create = (context) => ({
   },
 
   //expect(el.className | el.classList).toEqual(expect.stringContaining("foo") | objectContaining) / toStrictEqual
-  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/to(Strict)?Equal/][arguments.0.callee.object.name=expect]`](
+  [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/to(Strict)?Equal$/][arguments.0.callee.object.name=expect]`](
     node,
   ) {
     const className = node.callee.object.arguments[0].property;
@@ -282,7 +288,10 @@ export const create = (context) => ({
           return;
         }
         return [
-          fixer.removeRange([classNameProp.range[1], className.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            className.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             node.arguments[0],
@@ -294,7 +303,7 @@ export const create = (context) => ({
   },
 
   //expect(screen.getByRole("button").className | classList).not.toBe("foo"); / toStrict?Equal / toContain
-  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.property.name=/class(Name|List)/][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal|toContain/]`](
+  [`CallExpression[callee.object.object.callee.name=expect][callee.object.object.arguments.0.property.name=/class(Name|List)/][callee.object.property.name=not][callee.property.name=/toBe$|to(Strict)?Equal$|toContain/]`](
     node,
   ) {
     const className = node.callee.object.object.arguments[0].property;
@@ -318,7 +327,10 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([classNameProp.range[1], className.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, classNameProp),
+            className.range[1],
+          ]),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             classValue,

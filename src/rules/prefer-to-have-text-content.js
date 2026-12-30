@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
+import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
 import { isAsymmetricMatcher } from "../asymmetric-matcher";
 
@@ -15,6 +16,12 @@ export const meta = {
   fixable: "code",
 };
 
+// toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`,
+// and a matcher that isn't called has no arguments to check
+const canFix = (matcherCall) =>
+  matcherCall.type === "CallExpression" &&
+  !matcherCall.arguments.some(isAsymmetricMatcher);
+
 export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
@@ -27,7 +34,10 @@ export const create = (context) => ({
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
         return [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceTextRange(
             node.parent.parent.property.range,
             "toHaveTextContent",
@@ -48,19 +58,21 @@ export const create = (context) => ({
       },
     });
   },
-  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
+  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
-        // toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`
-        if (node.parent.parent.parent.arguments.some(isAsymmetricMatcher)) {
+        if (!canFix(node.parent.parent.parent)) {
           return null;
         }
         return [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceTextRange(
             node.parent.parent.property.range,
             "toHaveTextContent",
@@ -69,20 +81,21 @@ export const create = (context) => ({
       },
     });
   },
-  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
+  [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
-        if (
-          node.parent.parent.parent.parent.arguments.some(isAsymmetricMatcher)
-        ) {
+        if (!canFix(node.parent.parent.parent.parent)) {
           return null;
         }
         return [
-          fixer.removeRange([node.object.range[1], node.property.range[1]]),
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
           fixer.replaceTextRange(
             node.parent.parent.parent.property.range,
             "toHaveTextContent",
@@ -100,7 +113,10 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([node.object.range[1], node.property.range[1]]),
+        fixer.removeRange([
+          getEndWithParens(context, node.object),
+          node.property.range[1],
+        ]),
         fixer.replaceTextRange(
           node.parent.parent.parent.property.range,
           "toHaveTextContent",

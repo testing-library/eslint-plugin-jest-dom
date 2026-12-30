@@ -31,6 +31,8 @@ ruleTester.run("prefer-empty", rule, {
     `expect(element.innerHTML).not.toBe(foo.bar)`,
     `expect(element.innerHTML).not.toBe('foo')`,
     `expect(element.innerHTML).not.toBe(foo)`,
+    // custom matchers like the ones from jest-extended
+    `expect(element.innerHTML).toEqualIgnoringWhitespace("")`,
     "expect(statusText.innerHTML).toBe(`${value}%`)",
     "expect(statusText.innerHTML).not.toBe(`${value}%`)",
     "expect(statusText.innerHTML).toBe(`value`)",
@@ -50,6 +52,27 @@ ruleTester.run("prefer-empty", rule, {
   ],
 
   invalid: [
+    {
+      code: `expect((element).innerHTML === '').toBe(true)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect((element).innerHTML).toBe('')`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect((element).firstChild).not.toBeNull()`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect((element)).not.toBeEmptyDOMElement()`,
+    },
     {
       code: `expect(element.innerHTML === '').toBe(true)`,
       errors: [
