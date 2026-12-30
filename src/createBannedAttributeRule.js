@@ -31,8 +31,10 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         node.arguments[1].type !== "Literal" ||
         (value || "").toLowerCase() === "true" ||
         node.arguments[1].value === "" ||
-        // disabled="disabled"
-        value === node.arguments[0].value;
+        // disabled="disabled", aria attributes only accept "true"
+        (node.callee.property.name === "toHaveAttribute" &&
+          !node.arguments[0].value.startsWith("aria-") &&
+          value === node.arguments[0].value);
 
       // use the negated preference if we're using a falsy value, or a truthy
       // value with `.not`
@@ -138,20 +140,16 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
           message,
           node,
           fix: (fixer) => {
-            // we can't know if a value like `isChecked` is `true` or `false`
-            if (
-              node.arguments.length > 1 &&
-              node.arguments[1].type !== "Literal"
-            ) {
-              return null;
-            }
+            // `.not.toHaveAttribute("disabled", "true")` also passes for
+            // disabled="", and `.not.toHaveProperty("disabled", "false")`
+            // passes for any boolean
+            const isSafe =
+              node.arguments.length === 1 ||
+              correctFunction === `not.${mixedPreferred}` ||
+              (incorrectFunction === "toHaveProperty" &&
+                typeof node.arguments[1].value === "boolean");
 
-            // `.not.toHaveAttribute("disabled", "false")` also passes when the
-            // attribute isn't there
-            if (
-              incorrectFunction === "toHaveAttribute" &&
-              correctFunction === preferred
-            ) {
+            if (!isSafe) {
               return null;
             }
 

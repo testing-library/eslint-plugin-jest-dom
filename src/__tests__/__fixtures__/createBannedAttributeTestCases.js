@@ -166,7 +166,17 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
 
   // covers boolean attributes set to their own name, like disabled="disabled"
   const ownNameChecks = /-/.test(attribute)
-    ? []
+    ? [
+        {
+          code: `expect(getByText("foo")).toHaveAttribute("${attribute}", "${attribute}")`,
+          errors: [
+            {
+              message: `Use ${negatedPreferred} instead of toHaveAttribute("${attribute}", "${attribute}")`,
+            },
+          ],
+          output: `expect(getByText("foo")).${negatedPreferred}`,
+        },
+      ]
     : [
         {
           code: `expect(getByText("foo")).toHaveAttribute("${attribute}", "${attribute}")`,
@@ -184,7 +194,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
               message: `Use ${negatedPreferred} instead of not.toHaveAttribute("${attribute}", "${attribute}")`,
             },
           ],
-          output: `expect(getByText("foo")).${negatedPreferred}`,
+          output: null,
         },
       ];
 
@@ -449,7 +459,16 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
             message: `Use ${negatedPreferred} instead of not.toHaveAttribute("${attribute}", "true")`,
           },
         ],
-        output: `expect(getByText("foo")).${negatedPreferred}`,
+        output: null,
+      },
+      {
+        code: `expect(getByText("foo")).not.toHaveProperty("${attribute}", "false")`,
+        errors: [
+          {
+            message: `Use ${preferred} instead of not.toHaveProperty("${attribute}", "false")`,
+          },
+        ],
+        output: null,
       },
       {
         code: `expect(getByText("foo")).not.toHaveProperty("${attribute}", true)`,
