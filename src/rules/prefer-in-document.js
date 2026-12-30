@@ -72,10 +72,37 @@ function getDTLQueryIdentifierNode(callExpressionNode) {
   return callExpressionNode.callee.property;
 }
 
-/** Whether the variable is also used outside of this assertion */
-function isUsedElsewhere(context, identifier) {
-  const variable = getScope(context, identifier).set.get(identifier.name);
-  return variable.references.filter((ref) => ref.isRead()).length > 1;
+/**
+ * Whether the array returned by the query is needed outside of this assertion,
+ * because it's used elsewhere, or because `expression` is one of its elements
+ */
+function needsArray(context, node, expression) {
+  switch (expression.type) {
+    case "Identifier": {
+      const variable = getScope(context, node).set.get(expression.name);
+      if (!variable) {
+        return true;
+      }
+      return (
+        variable.references.filter((ref) => ref.isRead()).length > 1 ||
+        variable.references.some(
+          ({ identifier, writeExpr }) =>
+            writeExpr &&
+            // the parents differ in `[row] = rows` and `for (const row of rows)`
+            (writeExpr.parent !== identifier.parent ||
+              needsArray(context, node, writeExpr)),
+        )
+      );
+    }
+    case "MemberExpression":
+      return true;
+    case "TSAsExpression":
+      return needsArray(context, node, expression.expression);
+    case "AwaitExpression":
+      return needsArray(context, node, expression.argument);
+    default:
+      return false;
+  }
 }
 
 export const create = (context) => {
@@ -199,7 +226,7 @@ export const create = (context) => {
           if (
             variableNode &&
             query.includes("All") &&
-            isUsedElsewhere(context, variableNode)
+            needsArray(context, variableNode, variableNode)
           ) {
             return null;
           }

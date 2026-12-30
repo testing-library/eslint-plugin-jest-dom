@@ -633,6 +633,48 @@ const invalid = [
     null,
   ),
   invalidCase(
+    `const rows = screen.getAllByRole('row');
+  const alias = rows;
+  expect(alias).toBeTruthy();
+  fireEvent.click(rows[0]);`,
+    null,
+  ),
+  invalidCase(
+    `const rows = screen.getAllByRole('row');
+  const alias = rows;
+  expect(alias).toBeTruthy();`,
+    `const rows = screen.getByRole('row');
+  const alias = rows;
+  expect(alias).toBeInTheDocument();`,
+  ),
+  // the variable holds one element of the array
+  invalidCase(
+    `const [row] = screen.getAllByRole('row');
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `let row;
+  [row] = screen.getAllByRole('row');
+  expect(row).not.toBeNull();`,
+    null,
+  ),
+  invalidCase(
+    `const row = screen.getAllByRole('row')[0];
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `const rows = await screen.findAllByRole('row');
+  const row = rows[0];
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `for (const row of screen.getAllByRole('row')) expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
     `const row = screen.getByRole('row');
   expect(row).toBeTruthy();
   fireEvent.click(row);`,
