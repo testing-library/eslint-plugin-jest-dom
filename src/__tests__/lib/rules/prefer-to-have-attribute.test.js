@@ -25,6 +25,7 @@ ruleTester.run("prefer-to-have-attribute", rule, {
     `foo(expect(el.getAttribute("title")).toBe)`,
     `foo(expect(el.getAttribute("title")).toBeNull)`,
     `const matcher = expect(el.hasAttribute("title")).toBeTruthy`,
+    `expect(el.getAttribute("title")).toBe()`,
     `expect(el.getAttribute("title")).toContain()`,
     `expect(el.hasAttribute("title")).toEqual()`,
     `expect(el.getAttribute()).toBeNull()`,
