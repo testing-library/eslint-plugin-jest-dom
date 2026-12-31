@@ -78,9 +78,14 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).toHaveValue('foo')`,
     },
     {
-      code: `expect(element).toHaveAttribute('aria-valuenow', 'foo')`,
+      code: `expect(element).toHaveAttribute('aria-valuenow', '5')`,
       errors,
-      output: `expect(element).toHaveValue('foo')`,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "5")`,
+      errors,
+      output: null,
     },
     {
       code: `expect(element).toHaveProperty("value", "foo")`,
@@ -88,9 +93,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).toHaveValue("foo")`,
     },
     {
-      code: `expect(element).toHaveProperty("aria-valuenow", "foo")`,
+      code: `expect(element).toHaveProperty("aria-valuenow", "5")`,
       errors,
-      output: `expect(element).toHaveValue("foo")`,
+      output: null,
     },
     {
       code: `expect(element).not.toHaveAttribute('value', 'foo')`,
@@ -98,9 +103,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).not.toHaveValue('foo')`,
     },
     {
-      code: `expect(element).not.toHaveAttribute('aria-valuenow', 'foo')`,
+      code: `expect(element).not.toHaveAttribute('aria-valuenow', '5')`,
       errors,
-      output: `expect(element).not.toHaveValue('foo')`,
+      output: null,
     },
     {
       code: `expect(element).not.toHaveProperty("value", "foo")`,
@@ -108,9 +113,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).not.toHaveValue("foo")`,
     },
     {
-      code: `expect(element).not.toHaveProperty("aria-valuenow", "foo")`,
+      code: `expect(element).not.toHaveProperty("aria-valuenow", "5")`,
       errors,
-      output: `expect(element).not.toHaveValue("foo")`,
+      output: null,
     },
     //==========================================================================
     {
