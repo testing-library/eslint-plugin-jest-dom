@@ -20,10 +20,26 @@ export const meta = {
   fixable: "code",
 };
 
+function isIncomplete(node, requiresMatcherArgument) {
+  const matcher = node.parent.parent;
+  const matcherCall = matcher.parent;
+
+  return (
+    matcherCall.type !== "CallExpression" ||
+    matcherCall.callee !== matcher ||
+    (requiresMatcherArgument && matcherCall.arguments.length === 0) ||
+    node.arguments.length === 0
+  );
+}
+
 export const create = (context) => ({
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeNull/]`](
     node,
   ) {
+    if (isIncomplete(node, false)) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
@@ -47,6 +63,10 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
+    if (isIncomplete(node, true)) {
+      return;
+    }
+
     const sourceCode = getSourceCode(context);
     context.report({
       node: node.parent,
@@ -71,8 +91,11 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
-    const arg = node.parent.parent.parent.arguments;
-    const isNull = arg.length > 0 && arg[0].value === null;
+    if (isIncomplete(node, true)) {
+      return;
+    }
+
+    const isNull = node.parent.parent.parent.arguments[0].value === null;
 
     const sourceCode = getSourceCode(context);
     context.report({
@@ -122,6 +145,10 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
     node,
   ) {
+    if (isIncomplete(node, true)) {
+      return;
+    }
+
     if (typeof node.parent.parent.parent.arguments[0].value === "boolean") {
       context.report({
         node: node.parent,
@@ -155,6 +182,10 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeTruthy|toBeFalsy/]`](
     node,
   ) {
+    if (isIncomplete(node, false)) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on hasAttribute`,
