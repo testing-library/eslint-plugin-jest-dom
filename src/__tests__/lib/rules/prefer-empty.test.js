@@ -92,6 +92,15 @@ ruleTester.run("prefer-empty", rule, {
       output: null,
     },
     {
+      code: `expect(element.innerHTML === '').toBe(isEmpty)`,
+      errors: [
+        {
+          message: "Use toBeEmptyDOMElement instead of checking inner html.",
+        },
+      ],
+      output: null,
+    },
+    {
       code: `expect(element.innerHTML !== '').toBe(true)`,
       errors: [
         {
@@ -129,6 +138,15 @@ ruleTester.run("prefer-empty", rule, {
     },
     {
       code: `expect(element.firstChild === null).toBe()`,
+      errors: [
+        {
+          message: "Use toBeEmptyDOMElement instead of checking inner html.",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.firstChild !== null).toEqual(!isEmpty)`,
       errors: [
         {
           message: "Use toBeEmptyDOMElement instead of checking inner html.",
