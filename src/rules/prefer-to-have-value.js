@@ -155,6 +155,12 @@ export const create = (context) => {
         node,
 
         fix(fixer) {
+          // toHaveValue() compares it with a number for elements like
+          // <div role="slider">, but with a string for <input type="range">
+          if (prop.value === "aria-valuenow") {
+            return null;
+          }
+
           return [
             fixer.replaceText(matcher, "toHaveValue"),
             fixer.removeRange([prop.range[0], value.range[0]]),
