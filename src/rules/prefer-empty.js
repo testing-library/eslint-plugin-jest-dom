@@ -29,8 +29,9 @@ export const create = (context) => {
       context.report({
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
+        // without knowing the expected value we don't know if `.not` is needed
         fix:
-          node.parent.parent.parent.arguments[0] &&
+          typeof node.parent.parent.parent.arguments[0]?.value === "boolean" &&
           ((fixer) => [
             fixer.removeRange([
               getEndWithParens(context, node.left.object),
@@ -38,7 +39,7 @@ export const create = (context) => {
             ]),
             fixer.replaceText(
               node.parent.parent.property,
-              Boolean(node.parent.parent.parent.arguments[0].value) ===
+              node.parent.parent.parent.arguments[0].value ===
                 node.operator.startsWith("=") // binary expression XNOR matcher boolean
                 ? "toBeEmptyDOMElement"
                 : "not.toBeEmptyDOMElement",
@@ -53,8 +54,9 @@ export const create = (context) => {
       context.report({
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
+        // without knowing the expected value we don't know if `.not` is needed
         fix:
-          node.parent.parent.parent.arguments[0] &&
+          typeof node.parent.parent.parent.arguments[0]?.value === "boolean" &&
           ((fixer) => [
             fixer.removeRange([
               getEndWithParens(context, node.left.object),
@@ -62,7 +64,7 @@ export const create = (context) => {
             ]),
             fixer.replaceText(
               node.parent.parent.property,
-              Boolean(node.parent.parent.parent.arguments[0].value) ===
+              node.parent.parent.parent.arguments[0].value ===
                 node.operator.startsWith("=") // binary expression XNOR matcher boolean
                 ? "toBeEmptyDOMElement"
                 : "not.toBeEmptyDOMElement",
