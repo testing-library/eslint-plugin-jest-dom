@@ -21,6 +21,13 @@ ruleTester.run("prefer-to-have-attribute", rule, {
     "expect().toBe(true)",
     "expect(element.foo).toBeTruthy()",
     "expect(element.getAttributeNode()).toBeNull()",
+    `expect(el.getAttribute("title")).toBe`,
+    `foo(expect(el.getAttribute("title")).toBe)`,
+    `foo(expect(el.getAttribute("title")).toBeNull)`,
+    `const matcher = expect(el.hasAttribute("title")).toBeTruthy`,
+    `expect(el.getAttribute("title")).toContain()`,
+    `expect(el.hasAttribute("title")).toEqual()`,
+    `expect(el.getAttribute()).toBeNull()`,
     `expect(element.getAttribute('foo')).toBeGreaterThan(2)`,
     `expect(element.getAttribute('foo')).toBeLessThan(2)`,
     // custom matchers like the ones from jest-extended
