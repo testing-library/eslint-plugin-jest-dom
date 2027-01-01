@@ -22,6 +22,8 @@ const isEmptyString = (node) =>
   node.type === "TemplateLiteral"
     ? node.expressions.length === 0 && node.quasis[0].value.cooked === ""
     : node.value === "";
+// these describe the whole style declaration, rather than being a style
+const isDeclarationProperty = (name) => name === "cssText" || name === "length";
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -100,7 +102,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.name)) {
         return;
       }
 
@@ -128,7 +130,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const styleValue = node.parent.parent.parent.parent.parent.arguments[0];
       const matcher = node.parent.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.name)) {
         return;
       }
 
@@ -235,7 +237,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.value)) {
         return;
       }
 
@@ -272,7 +274,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.value)) {
         return;
       }
 
@@ -296,7 +298,11 @@ export const create = (context) => {
     ) {
       const [styleName, styleValue] = getMatcherArguments(node.parent.parent);
       const matcher = node.parent.parent.property;
-      if (!styleName || (styleValue && isEmptyString(styleValue))) {
+      if (
+        !styleName ||
+        isDeclarationProperty(styleName.value) ||
+        (styleValue && isEmptyString(styleValue))
+      ) {
         return;
       }
 
@@ -337,7 +343,11 @@ export const create = (context) => {
         node.parent.parent.parent,
       );
       const matcher = node.parent.parent.parent.property;
-      if (!styleName || (styleValue && isEmptyString(styleValue))) {
+      if (
+        !styleName ||
+        isDeclarationProperty(styleName.value) ||
+        (styleValue && isEmptyString(styleValue))
+      ) {
         return;
       }
 
