@@ -91,3 +91,15 @@ export function getQueryNodeFrom(context, nodeWithValueProp) {
 
   return { queryArg, query, isDTLQuery };
 }
+
+/**
+ * Gets the arguments that the given matcher is called with, which is empty if
+ * the matcher is not being called, like in `expect(foo).toBe` or `fn(expect(foo).toBe)`
+ */
+export function getMatcherArguments(matcher) {
+  const { parent } = matcher;
+
+  return parent.type === "CallExpression" && parent.callee === matcher
+    ? parent.arguments
+    : [];
+}

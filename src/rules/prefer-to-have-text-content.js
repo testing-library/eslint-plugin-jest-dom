@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
+import { getMatcherArguments } from "../assignment-ast";
 import { getArgumentText, removeAccessorFixer } from "../fixers";
 
 export const meta = {
@@ -18,7 +19,11 @@ export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
-    const expectedArg = node.parent.parent.parent.arguments[0];
+    const [expectedArg] = getMatcherArguments(node.parent.parent);
+
+    if (!expectedArg) {
+      return;
+    }
 
     const expectedArgSource = getArgumentText(context, expectedArg);
     context.report({
@@ -80,7 +85,12 @@ export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
-    const expectedArg = node.parent.parent.parent.parent.arguments[0];
+    const [expectedArg] = getMatcherArguments(node.parent.parent.parent);
+
+    if (!expectedArg) {
+      return;
+    }
+
     const expectedArgSource = getArgumentText(context, expectedArg);
     context.report({
       node: node.parent,
