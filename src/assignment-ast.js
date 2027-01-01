@@ -65,15 +65,14 @@ export function getAssignmentForIdentifier(context, node, identifierName) {
  * want to apply to dom elements.
  *
  * @param {Object} context - Context for a rule
- * @param {Object} nodeWithValueProp - AST Node to get the query from
+ * @param {Object} [nodeWithValueProp] - AST Node to get the query from
  * @returns {Object} - Object with query, queryArg & isDTLQuery
  */
 export function getQueryNodeFrom(context, nodeWithValueProp) {
-  const queryNode = getInnerNodeFrom(
-    context,
-    nodeWithValueProp,
-    nodeWithValueProp,
-  );
+  // there is no node when `expect` is called without any arguments
+  const queryNode =
+    nodeWithValueProp &&
+    getInnerNodeFrom(context, nodeWithValueProp, nodeWithValueProp);
 
   if (!queryNode || !queryNode.callee) {
     return {
