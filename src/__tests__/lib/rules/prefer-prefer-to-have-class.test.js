@@ -5,6 +5,19 @@ const errors = [{ messageId: "use-to-have-class" }];
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
 ruleTester.run("prefer-to-have-class", rule, {
   valid: [
+    `expect(getByRole("button").className).toBe()`,
+    `expect(getByRole("button").className).toContain()`,
+    `expect(getByRole("button").className).not.toBe()`,
+    `expect(getByRole("button").className).not.toContain()`,
+    `expect(getByRole("button").classList).toBe()`,
+    `expect(getByRole("button").classList).toContain()`,
+    `expect(getByRole("button").classList).not.toBe()`,
+    `expect(getByRole("button").classList).not.toContain()`,
+    `expect(el.classList.contains()).toBe(true)`,
+    `expect(el.classList.contains()).toBeTruthy()`,
+    `expect(getByRole("button").className).toEqual(expect.stringContaining())`,
+    `expect(getByRole("button")).toHaveAttribute("class", expect.stringContaining())`,
+    `expect(getByRole("button")).toHaveProperty("className", expect.stringContaining())`,
     `expect().toBe(true)`,
     // classList.length is not a class name
     `const el = screen.getByText("foo"); expect(el.classList.length).toBe(0)`,
