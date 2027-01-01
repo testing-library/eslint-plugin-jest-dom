@@ -18,6 +18,18 @@ import * as rule from "../../../rules/prefer-empty";
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2017 } });
 ruleTester.run("prefer-empty", rule, {
   valid: [
+    `expect(element.innerHTML).toBe()`,
+    `expect(element.innerHTML).toBe`,
+    `fn(expect(element.innerHTML).toBe)`,
+    `expect(element.innerHTML).not.toBe()`,
+    `expect(element.innerHTML).not.toBe`,
+    `fn(expect(element.innerHTML).not.toBe)`,
+    `expect(element.firstChild).toBe()`,
+    `expect(element.firstChild).toBe`,
+    `fn(expect(element.firstChild).toBe)`,
+    `expect(element.firstChild).not.toBe()`,
+    `expect(element.firstChild).not.toBe`,
+    `fn(expect(element.firstChild).not.toBe)`,
     `expect().toBe(true)`,
     `expect(element.innerHTML).toBe('foo')`,
     `expect(element.innerHTML).toBe(foo)`,
@@ -52,6 +64,20 @@ ruleTester.run("prefer-empty", rule, {
   ],
 
   invalid: [
+    {
+      code: `expect(element.innerHTML === '').toBe`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.firstChild === null).toBe`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: null,
+    },
     {
       code: `expect(element.innerHTML).toBe('',)`,
       errors: [
