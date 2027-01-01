@@ -94,14 +94,12 @@ function needsArray(context, node, expression) {
         )
       );
     }
-    case "MemberExpression":
-      return true;
-    case "TSAsExpression":
-      return needsArray(context, node, expression.expression);
     case "AwaitExpression":
       return needsArray(context, node, expression.argument);
-    default:
+    case "CallExpression":
       return false;
+    default:
+      return true;
   }
 }
 

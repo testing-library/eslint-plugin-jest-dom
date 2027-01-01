@@ -647,6 +647,24 @@ const invalid = [
   const alias = rows;
   expect(alias).toBeInTheDocument();`,
   ),
+  invalidCase(
+    `const rows = screen.getAllByRole('row') as HTMLElement[];
+  expect(rows).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `let rows;
+  rows = previousRows;
+  rows = screen.getAllByRole('row');
+  expect(rows).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `const rows = await screen.findAllByRole('row');
+  expect(rows).toBeTruthy();`,
+    `const rows = await screen.findByRole('row');
+  expect(rows).toBeInTheDocument();`,
+  ),
   // the variable holds one element of the array
   invalidCase(
     `const [row] = screen.getAllByRole('row');
