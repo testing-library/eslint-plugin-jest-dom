@@ -3,7 +3,11 @@
  * @author Ben Monro
  */
 import { getSourceCode } from "../context";
-import { removeAccessorFixer } from "../fixers";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -174,10 +178,13 @@ export const create = (context) => {
         fix(fixer) {
           return [
             fixer.replaceText(node.callee.property, "toHaveStyle"),
-            fixer.removeRange([
-              node.arguments[0].range[0],
-              node.arguments[1].range[0],
-            ]),
+            replaceArgumentsFixer(
+              context,
+              node,
+              node.arguments
+                .slice(1)
+                .map((arg) => getArgumentText(context, arg)),
+            ),
           ];
         },
       });
@@ -281,12 +288,11 @@ export const create = (context) => {
           return [
             removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceTextRange(
-              [styleName.range[0], styleValue.range[1]],
+            replaceArgumentsFixer(context, matcher.parent.parent, [
               `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
                 context,
               ).getText(styleValue)}}`,
-            ),
+            ]),
           ];
         },
       });
@@ -316,12 +322,11 @@ export const create = (context) => {
           return [
             removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceTextRange(
-              [styleName.range[0], styleValue.range[1]],
+            replaceArgumentsFixer(context, matcher.parent.parent, [
               `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
                 context,
               ).getText(styleValue)}}`,
-            ),
+            ]),
           ];
         },
       });

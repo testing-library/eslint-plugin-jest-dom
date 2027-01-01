@@ -47,6 +47,27 @@ ruleTester.run("prefer-to-have-style", rule, {
   ],
   invalid: [
     {
+      code: `expect(el).toHaveAttribute("style", ("foo: bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle("foo: bar")`,
+    },
+    {
+      code: `expect(el.style).toHaveProperty("foo", ("bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle({foo: "bar"})`,
+    },
+    {
+      code: `expect(el.style).not.toHaveProperty(("foo"), ("bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).not.toHaveStyle({foo: "bar"})`,
+    },
+    {
       code: `expect((el).style.foo).toBe("bar")`,
       errors,
       output: `expect((el)).toHaveStyle({foo:"bar"})`,
@@ -278,9 +299,7 @@ ruleTester.run("prefer-to-have-style", rule, {
       `,
       errors,
       output: `
-        expect(myStencil({color: '--my-var'})).toHaveStyle(
-          {[myStencil.vars.color]: 'var(--my-var)'}
-        );
+        expect(myStencil({color: '--my-var'})).toHaveStyle({[myStencil.vars.color]: 'var(--my-var)'});
       `,
     },
     {
@@ -292,9 +311,7 @@ ruleTester.run("prefer-to-have-style", rule, {
       `,
       errors,
       output: `
-        expect(myStencil({color: '--my-var'})).not.toHaveStyle(
-          {[myStencil.vars.color]: 'var(--my-var)'}
-        );
+        expect(myStencil({color: '--my-var'})).not.toHaveStyle({[myStencil.vars.color]: 'var(--my-var)'});
       `,
     },
   ],
