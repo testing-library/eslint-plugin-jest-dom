@@ -126,7 +126,7 @@ ruleTester.run("prefer-to-have-value", rule, {
     {
       code: `expect(screen.getByRole("textbox")[ 'aria-valuenow'] /* comment */).toEqual("foo")`,
       errors,
-      output: `expect(screen.getByRole("textbox")  /* comment */).toHaveValue("foo")`,
+      output: `expect(screen.getByRole("textbox") /* comment */).toHaveValue("foo")`,
     },
     {
       code: `expect(screen.queryByRole("dropdown").value).toEqual("foo")`,
@@ -156,7 +156,7 @@ ruleTester.run("prefer-to-have-value", rule, {
     {
       code: `expect(screen.getByRole("textbox")[ 'aria-valuenow' ]).not.toEqual("foo")`,
       errors,
-      output: `expect(screen.getByRole("textbox")  ).not.toHaveValue("foo")`,
+      output: `expect(screen.getByRole("textbox")).not.toHaveValue("foo")`,
     },
     {
       code: `expect(screen.queryByRole("dropdown").value).not.toEqual("foo")`,

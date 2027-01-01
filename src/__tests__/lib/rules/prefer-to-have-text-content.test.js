@@ -81,6 +81,16 @@ ruleTester.run("prefer-to-have-text-content", rule, {
       output: null,
     },
     {
+      code: `expect(element.textContent).toContain((a, b))`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect(element).toHaveTextContent((new RegExp((a, b))))`,
+    },
+    {
       code: `expect((element).textContent).toBe("foo")`,
       errors: [
         {

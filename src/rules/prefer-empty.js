@@ -2,8 +2,9 @@
  * @fileoverview Prefer toBeEmpty over checking innerHTML
  * @author Ben Monro
  */
-import { getEndWithParens, getMatcherArguments } from "../assignment-ast";
+import { getMatcherArguments } from "../assignment-ast";
 import { getSourceCode } from "../context";
+import { removeAccessorFixer, removeArgumentsFixer } from "../fixers";
 
 export const meta = {
   docs: {
@@ -34,10 +35,7 @@ export const create = (context) => {
           typeof getMatcherArguments(node.parent.parent)[0]?.value ===
             "boolean" &&
           ((fixer) => [
-            fixer.removeRange([
-              getEndWithParens(context, node.left.object),
-              node.range[1],
-            ]),
+            removeAccessorFixer(context, node.left.object, node),
             fixer.replaceText(
               node.parent.parent.property,
               node.parent.parent.parent.arguments[0].value ===
@@ -45,7 +43,7 @@ export const create = (context) => {
                 ? "toBeEmptyDOMElement"
                 : "not.toBeEmptyDOMElement",
             ),
-            fixer.remove(node.parent.parent.parent.arguments[0]),
+            removeArgumentsFixer(context, node.parent.parent.parent),
           ]),
       });
     },
@@ -60,10 +58,7 @@ export const create = (context) => {
           typeof getMatcherArguments(node.parent.parent)[0]?.value ===
             "boolean" &&
           ((fixer) => [
-            fixer.removeRange([
-              getEndWithParens(context, node.left.object),
-              node.range[1],
-            ]),
+            removeAccessorFixer(context, node.left.object, node),
             fixer.replaceText(
               node.parent.parent.property,
               node.parent.parent.parent.arguments[0].value ===
@@ -71,7 +66,7 @@ export const create = (context) => {
                 ? "toBeEmptyDOMElement"
                 : "not.toBeEmptyDOMElement",
             ),
-            fixer.remove(node.parent.parent.parent.arguments[0]),
+            removeArgumentsFixer(context, node.parent.parent.parent),
           ]),
       });
     },
@@ -88,12 +83,9 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
-          fixer.remove(node.parent.parent.parent.arguments[0]),
+          removeArgumentsFixer(context, node.parent.parent.parent),
         ],
       });
     },
@@ -111,15 +103,12 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
           ),
-          fixer.remove(node.parent.parent.parent.parent.arguments[0]),
+          removeArgumentsFixer(context, node.parent.parent.parent.parent),
         ],
       });
     },
@@ -130,10 +119,7 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
         ],
       });
@@ -149,15 +135,12 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
           ),
-          fixer.remove(node.parent.parent.parent.parent.arguments[0]),
+          removeArgumentsFixer(context, node.parent.parent.parent.parent),
         ],
       });
     },
@@ -168,10 +151,7 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(
             node.parent.parent.parent.property,
             "toBeEmptyDOMElement",
@@ -190,12 +170,9 @@ export const create = (context) => {
         node,
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceText(node.parent.parent.property, "toBeEmptyDOMElement"),
-          fixer.remove(node.parent.parent.parent.arguments[0]),
+          removeArgumentsFixer(context, node.parent.parent.parent),
         ],
       });
     },

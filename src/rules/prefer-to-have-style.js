@@ -2,8 +2,8 @@
  * @fileoverview prefer toHaveStyle over checking element style
  * @author Ben Monro
  */
-import { getEndWithParens } from "../assignment-ast";
 import { getSourceCode } from "../context";
+import { removeAccessorFixer } from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -71,10 +71,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              styleName.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -102,10 +99,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              styleName.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -129,10 +123,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -156,10 +147,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleName,
@@ -206,13 +194,6 @@ export const create = (context) => {
         return;
       }
 
-      const startOfStyleMemberExpression = getEndWithParens(
-        context,
-        node.object,
-      );
-      const endOfStyleMemberExpression =
-        node.parent.parent.arguments[0].range[1];
-
       let fix = null;
 
       if (
@@ -222,10 +203,7 @@ export const create = (context) => {
       ) {
         fix = (fixer) => {
           return [
-            fixer.removeRange([
-              startOfStyleMemberExpression,
-              endOfStyleMemberExpression,
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -256,9 +234,6 @@ export const create = (context) => {
         return;
       }
 
-      const endOfStyleMemberExpression =
-        node.parent.parent.arguments[0].range[1];
-
       let fix = null;
 
       if (
@@ -267,10 +242,7 @@ export const create = (context) => {
       ) {
         fix = (fixer) => {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              endOfStyleMemberExpression,
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -307,10 +279,7 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],
@@ -345,10 +314,7 @@ export const create = (context) => {
             return null;
           }
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceTextRange(
               [styleName.range[0], styleValue.range[1]],
