@@ -5,6 +5,10 @@ const errors = [{ messageId: "use-to-have-class" }];
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
 ruleTester.run("prefer-to-have-class", rule, {
   valid: [
+    `expect().toHaveAttribute("class", "foo")`,
+    `expect().not.toHaveAttribute("class", "foo")`,
+    `expect().toHaveProperty("className", "foo")`,
+    `expect().toHaveAttribute("class", expect.stringContaining("foo"))`,
     `expect(getByRole("button").className).toBe()`,
     `expect(getByRole("button").className).toContain()`,
     `expect(getByRole("button").className).not.toBe()`,
