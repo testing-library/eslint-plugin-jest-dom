@@ -2,7 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
-import { getEndWithParens } from "../assignment-ast";
+import { getEndWithParens, getMatcherArguments } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 export const meta = {
@@ -19,13 +19,22 @@ export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
-    const expectedArg = node.parent.parent.parent.arguments[0];
+    const [expectedArg] = getMatcherArguments(node.parent.parent);
+
+    if (!expectedArg) {
+      return;
+    }
 
     const expectedArgSource = getSourceCode(context).getText(expectedArg);
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
+        // text content can't contain or match `null`
+        if (expectedArg.raw === "null") {
+          return null;
+        }
+
         return [
           fixer.removeRange([
             getEndWithParens(context, node.object),
@@ -90,33 +99,45 @@ export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
-    const expectedArg = node.parent.parent.parent.parent.arguments[0];
+    const [expectedArg] = getMatcherArguments(node.parent.parent.parent);
+
+    if (!expectedArg) {
+      return;
+    }
+
     const expectedArgSource = getSourceCode(context).getText(expectedArg);
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
-      fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.object),
-          node.property.range[1],
-        ]),
-        fixer.replaceTextRange(
-          node.parent.parent.parent.property.range,
-          "toHaveTextContent",
-        ),
-        fixer.replaceTextRange(
-          expectedArg.range,
-          expectedArg.type === "Literal"
-            ? expectedArg.regex
-              ? expectedArgSource
-              : new RegExp(
-                  expectedArg.value
-                    .toString()
-                    .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
-                ).toString()
-            : `new RegExp(${expectedArgSource})`,
-        ),
-      ],
+      fix: (fixer) => {
+        // text content can't contain or match `null`
+        if (expectedArg.raw === "null") {
+          return null;
+        }
+
+        return [
+          fixer.removeRange([
+            getEndWithParens(context, node.object),
+            node.property.range[1],
+          ]),
+          fixer.replaceTextRange(
+            node.parent.parent.parent.property.range,
+            "toHaveTextContent",
+          ),
+          fixer.replaceTextRange(
+            expectedArg.range,
+            expectedArg.type === "Literal"
+              ? expectedArg.regex
+                ? expectedArgSource
+                : new RegExp(
+                    expectedArg.value
+                      .toString()
+                      .replace(/[.*+\-?^${}()|[\]\\]/g, "\\$&"),
+                  ).toString()
+              : `new RegExp(${expectedArgSource})`,
+          ),
+        ];
+      },
     });
   },
 });
