@@ -128,6 +128,8 @@ const valid = [
   `
   const element =  getByText('value')
   expect(element).toBe.truthy`,
+  `const element = getByText('value'); fn(expect(element).toBeNull)`,
+  `const element = getByText('value'); fn(expect(element).not.toBeNull)`,
   `
   const element =  getByText('value')
   expect(element).toBeInTheDocument`,
