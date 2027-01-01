@@ -7,7 +7,8 @@
 
 import { queries } from "../queries";
 import { getAssignmentForIdentifier } from "../assignment-ast";
-import { getScope, getSourceCode } from "../context";
+import { getScope } from "../context";
+import { removeArgumentsFixer } from "../fixers";
 
 export const meta = {
   type: "suggestion",
@@ -133,7 +134,11 @@ export const create = (context) => {
     expect,
     variableNode,
   }) {
-    if (matcherNode.parent.parent.type !== "CallExpression") {
+    // bail if the matcher is not being called, including when it is an argument
+    if (
+      matcherNode.parent.parent.type !== "CallExpression" ||
+      matcherNode.parent.parent.callee !== matcherNode.parent
+    ) {
       return;
     }
 
@@ -190,9 +195,7 @@ export const create = (context) => {
               fix(fixer) {
                 // Remove any arguments in the matcher
                 return [
-                  ...Array.from(matcherArguments).map((argument) =>
-                    fixer.remove(argument),
-                  ),
+                  removeArgumentsFixer(context, matcherNode.parent.parent),
                   fixer.replaceText(matcherNode, "toBeInTheDocument"),
                 ];
               },
@@ -229,18 +232,10 @@ export const create = (context) => {
             return null;
           }
 
-          const operations = [];
-
-          // Remove any arguments in the matcher
-          for (const argument of Array.from(matcherArguments)) {
-            const sourceCode = getSourceCode(context);
-            const token = sourceCode.getTokenAfter(argument);
-            if (token.value === "," && token.type === "Punctuator") {
-              // Remove commas if toHaveLength had more than one argument or a trailing comma
-              operations.push(fixer.replaceText(token, ""));
-            }
-            operations.push(fixer.remove(argument));
-          }
+          const operations = [
+            // Remove any arguments in the matcher
+            removeArgumentsFixer(context, matcherNode.parent.parent),
+          ];
 
           // AllBy should not be used with toBeInTheDocument
           operations.push(

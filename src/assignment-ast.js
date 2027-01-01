@@ -1,5 +1,5 @@
 import { queries } from "./queries";
-import { getScope, getSourceCode } from "./context";
+import { getScope } from "./context";
 
 /**
  * Gets the inner relevant node (CallExpression, Identity, et al.) given a generic expression node
@@ -65,15 +65,14 @@ export function getAssignmentForIdentifier(context, node, identifierName) {
  * want to apply to dom elements.
  *
  * @param {Object} context - Context for a rule
- * @param {Object} nodeWithValueProp - AST Node to get the query from
+ * @param {Object} [nodeWithValueProp] - AST Node to get the query from
  * @returns {Object} - Object with query, queryArg & isDTLQuery
  */
 export function getQueryNodeFrom(context, nodeWithValueProp) {
-  const queryNode = getInnerNodeFrom(
-    context,
-    nodeWithValueProp,
-    nodeWithValueProp,
-  );
+  // there is no node when `expect` is called without any arguments
+  const queryNode =
+    nodeWithValueProp &&
+    getInnerNodeFrom(context, nodeWithValueProp, nodeWithValueProp);
 
   if (!queryNode || !queryNode.callee) {
     return {
@@ -92,10 +91,14 @@ export function getQueryNodeFrom(context, nodeWithValueProp) {
   return { queryArg, query, isDTLQuery };
 }
 
-/** The end of `node` including any parentheses around it, which aren't part of its range */
-export function getEndWithParens(context, node) {
-  const next = getSourceCode(context).getTokenAfter(node, {
-    filter: (token) => token.value !== ")",
-  });
-  return getSourceCode(context).getTokenBefore(next).range[1];
+/**
+ * Gets the arguments that the given matcher is called with, which is empty if
+ * the matcher is not being called, like in `expect(foo).toBe` or `fn(expect(foo).toBe)`
+ */
+export function getMatcherArguments(matcher) {
+  const { parent } = matcher;
+
+  return parent.type === "CallExpression" && parent.callee === matcher
+    ? parent.arguments
+    : [];
 }

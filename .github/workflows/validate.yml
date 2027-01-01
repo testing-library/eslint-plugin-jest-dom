@@ -77,7 +77,6 @@ jobs:
       matrix:
         eslint: [6, 7, 8, 9, 10]
         node: [12.x, 14.x, 16.x, 18.x, 20.x, 22.x, 24.x, 26.x]
-        testing-library-dom: [8, 9, 10]
         exclude:
           - eslint: 9
             node: 12.x
@@ -93,14 +92,6 @@ jobs:
             node: 16.x
           - eslint: 10
             node: 18.x
-          - testing-library-dom: 9
-            node: 12.x
-          - testing-library-dom: 10
-            node: 12.x
-          - testing-library-dom: 10
-            node: 14.x
-          - testing-library-dom: 10
-            node: 16.x
     runs-on: ubuntu-latest
     steps:
       - name: ⬇️ Checkout repo
@@ -123,9 +114,6 @@ jobs:
       - name: Install ESLint v${{ matrix.eslint }}
         run: npm install --force eslint@${{ matrix.eslint }}
 
-      - name: Install @testing-library/dom v${{ matrix.testing-library-dom }}
-        run: npm install --force @testing-library/dom@${{ matrix.testing-library-dom }}
-
         # these versions of Node use npm v6, which does not install peer dependencies
       - if: ${{ matrix.node == '12.x' || matrix.node == '14.x' }}
         run: npm install --force typescript@4
@@ -140,7 +128,21 @@ jobs:
         run: npm run build
 
       - name: ▶️ Run tests with coverage
-        run: npm run test -- --coverage
+        env:
+          # v9 needs Node 14+, v10 needs Node 18+
+          DOM_VERSIONS: ${{ matrix.node == '12.x' && '8' || (matrix.node == '14.x' || matrix.node == '16.x') && '8 9' || '8 9 10' }}
+        run: |
+          failed=0
+          for version in $DOM_VERSIONS; do
+            echo "::group::@testing-library/dom v$version"
+            npm install --force "@testing-library/dom@$version"
+            npm run test -- --coverage || {
+              echo "::error::Tests failed with @testing-library/dom v$version"
+              failed=1
+            }
+            echo "::endgroup::"
+          done
+          exit $failed
 
       - name: ⬆️ Upload coverage report
         uses: codecov/codecov-action@v7
