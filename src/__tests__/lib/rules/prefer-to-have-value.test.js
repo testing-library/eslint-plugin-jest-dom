@@ -70,6 +70,16 @@ ruleTester.run("prefer-to-have-value", rule, {
       const res = makePath()();
       expect(res.value).toEqual('/repositories/create');
     `,
+
+    // `toHaveValue` has no support for the `aria-valuenow` of these roles
+    `expect(screen.getByRole("separator")).toHaveAttribute("aria-valuenow", "35")`,
+    `expect(screen.getByRole("separator")).not.toHaveAttribute("aria-valuenow", "35")`,
+    `expect(screen.getByRole("scrollbar")).toHaveAttribute("aria-valuenow", "35")`,
+    `const handle = screen.getByRole("separator");
+    expect(handle).toHaveAttribute("aria-valuenow", "35");`,
+    `async () => {
+      expect(await screen.findByRole("separator")).toHaveAttribute("aria-valuenow", "35");
+    }`,
   ],
   invalid: [
     {
@@ -81,6 +91,21 @@ ruleTester.run("prefer-to-have-value", rule, {
       code: `expect(element).not.toHaveProperty(("value"), (a, b))`,
       errors,
       output: `expect(element).not.toHaveValue((a, b))`,
+    },
+    {
+      code: `expect(screen.getByRole("separator")).toHaveAttribute("value", "foo")`,
+      errors,
+      output: `expect(screen.getByRole("separator")).toHaveValue("foo")`,
+    },
+    {
+      code: `expect().toHaveAttribute("aria-valuenow", value)`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByText("separator")).toHaveAttribute("aria-valuenow", value)`,
+      errors,
+      output: null,
     },
     {
       code: `expect(element).toHaveAttribute('value', 'foo')`,
