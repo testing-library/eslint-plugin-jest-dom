@@ -2,7 +2,7 @@
  * @fileoverview Prefer toBeEmpty over checking innerHTML
  * @author Ben Monro
  */
-import { getEndWithParens } from "../assignment-ast";
+import { getEndWithParens, getMatcherArguments } from "../assignment-ast";
 import { getSourceCode } from "../context";
 
 export const meta = {
@@ -31,7 +31,8 @@ export const create = (context) => {
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         // without knowing the expected value we don't know if `.not` is needed
         fix:
-          typeof node.parent.parent.parent.arguments[0]?.value === "boolean" &&
+          typeof getMatcherArguments(node.parent.parent)[0]?.value ===
+            "boolean" &&
           ((fixer) => [
             fixer.removeRange([
               getEndWithParens(context, node.left.object),
@@ -56,7 +57,8 @@ export const create = (context) => {
         message: "Use toBeEmptyDOMElement instead of checking inner html.",
         // without knowing the expected value we don't know if `.not` is needed
         fix:
-          typeof node.parent.parent.parent.arguments[0]?.value === "boolean" &&
+          typeof getMatcherArguments(node.parent.parent)[0]?.value ===
+            "boolean" &&
           ((fixer) => [
             fixer.removeRange([
               getEndWithParens(context, node.left.object),
@@ -76,9 +78,9 @@ export const create = (context) => {
     [`MemberExpression[property.name = 'innerHTML'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal$/]`](
       node,
     ) {
-      const args = node.parent.parent.parent.arguments[0];
+      const [args] = getMatcherArguments(node.parent.parent);
 
-      if (isNonEmptyStringOrTemplateLiteral(args)) {
+      if (!args || isNonEmptyStringOrTemplateLiteral(args)) {
         return;
       }
 
@@ -99,8 +101,9 @@ export const create = (context) => {
     [`MemberExpression[property.name='innerHTML'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.object.callee.name='expect']`](
       node,
     ) {
-      const args = node.parent.parent.parent.parent.arguments[0];
-      if (isNonEmptyStringOrTemplateLiteral(args)) {
+      const [args] = getMatcherArguments(node.parent.parent.parent);
+
+      if (!args || isNonEmptyStringOrTemplateLiteral(args)) {
         return;
       }
 
@@ -138,7 +141,7 @@ export const create = (context) => {
     [`MemberExpression[property.name='firstChild'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/][parent.parent.object.callee.name='expect']`](
       node,
     ) {
-      if (node.parent.parent.parent.parent.arguments[0].value !== null) {
+      if (getMatcherArguments(node.parent.parent.parent)[0]?.value !== null) {
         return;
       }
 
@@ -179,7 +182,7 @@ export const create = (context) => {
     [`MemberExpression[property.name = 'firstChild'][parent.callee.name = 'expect'][parent.parent.property.name = /toBe$|to(Strict)?Equal/]`](
       node,
     ) {
-      if (node.parent.parent.parent.arguments[0].value !== null) {
+      if (getMatcherArguments(node.parent.parent)[0]?.value !== null) {
         return;
       }
 
