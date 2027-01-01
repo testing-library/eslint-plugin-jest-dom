@@ -36,6 +36,9 @@ expect(el.style).toMatchSnapshot();
 expect(el.style).toEqual(foo);
 // not set on the element, which toHaveStyle can't check
 expect(el.style.foo).toBe("");
+// not styles themselves
+expect(el.style.cssText).toBe("color: red;");
+expect(el.style.length).toBe(1);
 ```
 
 ## When Not To Use It

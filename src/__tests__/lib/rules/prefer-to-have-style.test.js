@@ -39,6 +39,16 @@ ruleTester.run("prefer-to-have-style", rule, {
     `expect(el.style).toHaveProperty("display", "")`,
     `expect(el.style).not.toHaveProperty("display", "")`,
     `expect(el).toHaveAttribute("style", "")`,
+    // these describe the whole style declaration, rather than being a style
+    `expect(el.style.cssText).toBe("color: red;")`,
+    `expect(el.style.cssText).not.toBe("color: red;")`,
+    `expect(el.style["cssText"]).toBe("color: red;")`,
+    `expect(el.style["cssText"]).not.toBe("color: red;")`,
+    `expect(el.style).toHaveProperty("cssText", "color: red;")`,
+    `expect(el.style).not.toHaveProperty("cssText", "color: red;")`,
+    `expect(el.style.length).toBe(1)`,
+    `expect(el.style.length).not.toBe(1)`,
+    `expect(el.style).toHaveProperty("length", 1)`,
     `React.useLayoutEffect(() => {
       if (foo) {
         document.body.setAttribute("style", "foo");
