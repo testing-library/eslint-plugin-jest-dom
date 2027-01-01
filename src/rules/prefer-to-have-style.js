@@ -2,27 +2,29 @@
  * @fileoverview prefer toHaveStyle over checking element style
  * @author Ben Monro
  */
-import { getEndWithParens } from "../assignment-ast";
+import { getMatcherArguments } from "../assignment-ast";
 import { getSourceCode } from "../context";
 import { isAsymmetricMatcher } from "../asymmetric-matcher";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
 //------------------------------------------------------------------------------
 const camelCase = (str) => str.replace(/-([a-z])/g, (c) => c[1].toUpperCase());
-// A property name starting with a dash (a custom property like --my-var, or a
-// vendor prefix like -webkit-transform) keeps a leading dash after camelCase(),
-// so it has to be quoted when written as an object key.
-const isDashPrefixed = (styleName) =>
-  styleName.type === "Literal" &&
-  typeof styleName.value === "string" &&
-  styleName.value.startsWith("-");
+const isPropertyName = (value) =>
+  typeof value === "string" && /^(--|-?[a-z])[\w-]*$/i.test(value);
 // `el.style.foo` is an empty string when the style is not set on the element.
 // toHaveStyle can't check that, as it uses the computed style.
 const isEmptyString = (node) =>
   node.type === "TemplateLiteral"
     ? node.expressions.length === 0 && node.quasis[0].value.cooked === ""
     : node.value === "";
+// these describe the whole style declaration, rather than being a style
+const isDeclarationProperty = (name) => name === "cssText" || name === "length";
 export const meta = {
   docs: {
     category: "Best Practices",
@@ -34,25 +36,63 @@ export const meta = {
 };
 
 export const create = (context) => {
+  /** The object key for the given style name, or `null` if it can't be used as one */
   function getReplacementObjectProperty(styleName) {
-    if (styleName.type === "Literal") {
-      return isDashPrefixed(styleName)
-        ? JSON.stringify(styleName.value)
-        : camelCase(styleName.value);
+    if (styleName.type === "SpreadElement") {
+      return null;
     }
 
-    return `[${getSourceCode(context).getText(styleName)}]`;
+    if (styleName.type !== "Literal") {
+      return `[${getArgumentText(context, styleName)}]`;
+    }
+
+    // this could be something else, like a whole declaration such as "color: red"
+    if (!isPropertyName(styleName.value)) {
+      return null;
+    }
+
+    const key = camelCase(styleName.value);
+
+    // custom properties and vendor prefixes keep their leading dash, so they
+    // have to be quoted, as does anything else camelCase() leaves a dash in
+    return styleName.value.startsWith("-") || key.includes("-")
+      ? JSON.stringify(styleName.value)
+      : key;
   }
+
+  /** The text to put after the `:` in a template literal of a style declaration */
+  function getTemplateStyleValue(styleValue) {
+    if (styleValue.type === "TemplateLiteral") {
+      return getSourceCode(context).getText(styleValue).slice(1, -1);
+    }
+
+    if (styleValue.type === "Identifier") {
+      return `\${${styleValue.name}}`;
+    }
+
+    return String(styleValue.value).replace(/[`\\]|\$\{/g, "\\$&");
+  }
+
+  /** The argument for `toHaveStyle`, or `null` if the style name can't be used */
   function getReplacementStyleParam(styleName, styleValue) {
-    return styleName.type === "Literal"
-      ? `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
-          context,
-        ).getText(styleValue)}}`
-      : `${getSourceCode(context).getText(styleName).slice(0, -1)}: ${
-          styleValue.type === "TemplateLiteral"
-            ? getSourceCode(context).getText(styleValue).substring(1)
-            : `${styleValue.value}\``
-        }`;
+    if (styleName.type === "TemplateLiteral") {
+      return `${getSourceCode(context).getText(styleName).slice(0, -1)}: ${getTemplateStyleValue(styleValue)}\``;
+    }
+
+    if (styleName.type !== "Literal") {
+      return null;
+    }
+
+    return getObjectParam(
+      styleName,
+      getSourceCode(context).getText(styleValue),
+    );
+  }
+
+  function getObjectParam(styleName, valueText) {
+    const key = getReplacementObjectProperty(styleName);
+
+    return key && `{${key}: ${valueText}}`;
   }
 
   return {
@@ -63,7 +103,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.name)) {
         return;
       }
 
@@ -72,10 +112,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              styleName.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -94,7 +131,7 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const styleValue = node.parent.parent.parent.parent.parent.arguments[0];
       const matcher = node.parent.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.name)) {
         return;
       }
 
@@ -103,10 +140,7 @@ export const create = (context) => {
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
           return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              styleName.range[1],
-            ]),
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
             fixer.replaceText(
               styleValue,
@@ -129,19 +163,18 @@ export const create = (context) => {
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
-          return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
-            fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceText(
-              styleName,
-              styleName.type === "Literal"
-                ? `{${getReplacementObjectProperty(styleName)}: expect.anything()}`
-                : getSourceCode(context).getText(styleName),
-            ),
-          ];
+          const replacement =
+            styleName.type === "Literal"
+              ? getObjectParam(styleName, "expect.anything()")
+              : getSourceCode(context).getText(styleName);
+
+          return (
+            replacement && [
+              removeAccessorFixer(context, node.object, node),
+              fixer.replaceText(matcher, "toHaveStyle"),
+              fixer.replaceText(styleName, replacement),
+            ]
+          );
         },
       });
     },
@@ -156,19 +189,18 @@ export const create = (context) => {
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
-          return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
-            fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceText(
-              styleName,
-              styleName.type === "Literal"
-                ? `{${getReplacementObjectProperty(styleName)}: expect.anything()}`
-                : getSourceCode(context).getText(styleName),
-            ),
-          ];
+          const replacement =
+            styleName.type === "Literal"
+              ? getObjectParam(styleName, "expect.anything()")
+              : getSourceCode(context).getText(styleName);
+
+          return (
+            replacement && [
+              removeAccessorFixer(context, node.object, node),
+              fixer.replaceText(matcher, "toHaveStyle"),
+              fixer.replaceText(styleName, replacement),
+            ]
+          );
         },
       });
     },
@@ -191,10 +223,13 @@ export const create = (context) => {
           }
           return [
             fixer.replaceText(node.callee.property, "toHaveStyle"),
-            fixer.removeRange([
-              node.arguments[0].range[0],
-              node.arguments[1].range[0],
-            ]),
+            replaceArgumentsFixer(
+              context,
+              node,
+              node.arguments
+                .slice(1)
+                .map((arg) => getArgumentText(context, arg)),
+            ),
           ];
         },
       });
@@ -207,41 +242,28 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.value)) {
         return;
       }
-
-      const startOfStyleMemberExpression = getEndWithParens(
-        context,
-        node.object,
-      );
-      const endOfStyleMemberExpression =
-        node.parent.parent.arguments[0].range[1];
 
       let fix = null;
 
       if (
         typeof styleValue.value !== "number" &&
-        !(styleValue.value instanceof RegExp) &&
-        styleName.type !== "Identifier"
+        !(styleValue.value instanceof RegExp)
       ) {
-        fix = (fixer) => {
-          return [
-            fixer.removeRange([
-              startOfStyleMemberExpression,
-              endOfStyleMemberExpression,
-            ]),
+        // `el.style[0]` is the name of a style, rather than its value
+        const replacement =
+          typeof styleName.value === "number"
+            ? getObjectParam(styleValue, "expect.anything()")
+            : getReplacementStyleParam(styleName, styleValue);
+
+        fix = (fixer) =>
+          replacement && [
+            removeAccessorFixer(context, node.object, node.parent),
             fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceText(
-              styleValue,
-              typeof styleName.value === "number"
-                ? `{${getReplacementObjectProperty(
-                    styleValue,
-                  )}: expect.anything()}`
-                : getReplacementStyleParam(styleName, styleValue),
-            ),
+            fixer.replaceText(styleValue, replacement),
           ];
-        };
       }
 
       context.report({
@@ -257,47 +279,35 @@ export const create = (context) => {
       const styleName = node.parent.property;
       const [styleValue] = node.parent.parent.parent.parent.parent.arguments;
       const matcher = node.parent.parent.parent.parent.property;
-      if (isEmptyString(styleValue)) {
+      if (isEmptyString(styleValue) || isDeclarationProperty(styleName.value)) {
         return;
       }
 
-      const endOfStyleMemberExpression =
-        node.parent.parent.arguments[0].range[1];
-
-      let fix = null;
-
-      if (
-        typeof styleName.value !== "number" &&
-        styleName.type !== "Identifier"
-      ) {
-        fix = (fixer) => {
-          return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              endOfStyleMemberExpression,
-            ]),
-            fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceText(
-              styleValue,
-              getReplacementStyleParam(styleName, styleValue),
-            ),
-          ];
-        };
-      }
+      // a numeric name isn't a property name, so this has no replacement for those
+      const replacement = getReplacementStyleParam(styleName, styleValue);
 
       context.report({
         node: node.property,
         message: "Use toHaveStyle instead of asserting on element style",
-        fix,
+        fix: (fixer) =>
+          replacement && [
+            removeAccessorFixer(context, node.object, node.parent),
+            fixer.replaceText(matcher, "toHaveStyle"),
+            fixer.replaceText(styleValue, replacement),
+          ],
       });
     },
     //expect(foo.style).toHaveProperty("foo", "bar")
     [`MemberExpression[property.name=style][parent.parent.property.name=toHaveProperty][parent.callee.name=expect]`](
       node,
     ) {
-      const [styleName, styleValue] = node.parent.parent.parent.arguments;
+      const [styleName, styleValue] = getMatcherArguments(node.parent.parent);
       const matcher = node.parent.parent.property;
-      if (styleValue && isEmptyString(styleValue)) {
+      if (
+        !styleName ||
+        isDeclarationProperty(styleName.value) ||
+        (styleValue && isEmptyString(styleValue))
+      ) {
         return;
       }
 
@@ -311,19 +321,21 @@ export const create = (context) => {
           ) {
             return null;
           }
-          return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
-            fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceTextRange(
-              [styleName.range[0], styleValue.range[1]],
-              `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
-                context,
-              ).getText(styleValue)}}`,
-            ),
-          ];
+
+          const replacement = getObjectParam(
+            styleName,
+            getSourceCode(context).getText(styleValue),
+          );
+
+          return (
+            replacement && [
+              removeAccessorFixer(context, node.object, node),
+              fixer.replaceText(matcher, "toHaveStyle"),
+              replaceArgumentsFixer(context, matcher.parent.parent, [
+                replacement,
+              ]),
+            ]
+          );
         },
       });
     },
@@ -332,10 +344,15 @@ export const create = (context) => {
     [`MemberExpression[property.name=style][parent.parent.property.name=not][parent.parent.parent.property.name=toHaveProperty][parent.callee.name=expect]`](
       node,
     ) {
-      const [styleName, styleValue] =
-        node.parent.parent.parent.parent.arguments;
+      const [styleName, styleValue] = getMatcherArguments(
+        node.parent.parent.parent,
+      );
       const matcher = node.parent.parent.parent.property;
-      if (styleValue && isEmptyString(styleValue)) {
+      if (
+        !styleName ||
+        isDeclarationProperty(styleName.value) ||
+        (styleValue && isEmptyString(styleValue))
+      ) {
         return;
       }
 
@@ -349,19 +366,21 @@ export const create = (context) => {
           ) {
             return null;
           }
-          return [
-            fixer.removeRange([
-              getEndWithParens(context, node.object),
-              node.property.range[1],
-            ]),
-            fixer.replaceText(matcher, "toHaveStyle"),
-            fixer.replaceTextRange(
-              [styleName.range[0], styleValue.range[1]],
-              `{${getReplacementObjectProperty(styleName)}: ${getSourceCode(
-                context,
-              ).getText(styleValue)}}`,
-            ),
-          ];
+
+          const replacement = getObjectParam(
+            styleName,
+            getSourceCode(context).getText(styleValue),
+          );
+
+          return (
+            replacement && [
+              removeAccessorFixer(context, node.object, node),
+              fixer.replaceText(matcher, "toHaveStyle"),
+              replaceArgumentsFixer(context, matcher.parent.parent, [
+                replacement,
+              ]),
+            ]
+          );
         },
       });
     },

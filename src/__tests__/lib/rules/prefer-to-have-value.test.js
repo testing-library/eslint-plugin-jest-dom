@@ -73,14 +73,29 @@ ruleTester.run("prefer-to-have-value", rule, {
   ],
   invalid: [
     {
+      code: `expect(element).toHaveAttribute("value", ("foo"))`,
+      errors,
+      output: `expect(element).toHaveValue("foo")`,
+    },
+    {
+      code: `expect(element).not.toHaveProperty(("value"), (a, b))`,
+      errors,
+      output: `expect(element).not.toHaveValue((a, b))`,
+    },
+    {
       code: `expect(element).toHaveAttribute('value', 'foo')`,
       errors,
       output: `expect(element).toHaveValue('foo')`,
     },
     {
-      code: `expect(element).toHaveAttribute('aria-valuenow', 'foo')`,
+      code: `expect(element).toHaveAttribute('aria-valuenow', '5')`,
       errors,
-      output: `expect(element).toHaveValue('foo')`,
+      output: null,
+    },
+    {
+      code: `expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "5")`,
+      errors,
+      output: null,
     },
     {
       code: `expect(element).toHaveProperty("value", "foo")`,
@@ -88,9 +103,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).toHaveValue("foo")`,
     },
     {
-      code: `expect(element).toHaveProperty("aria-valuenow", "foo")`,
+      code: `expect(element).toHaveProperty("aria-valuenow", "5")`,
       errors,
-      output: `expect(element).toHaveValue("foo")`,
+      output: null,
     },
     {
       code: `expect(element).not.toHaveAttribute('value', 'foo')`,
@@ -98,9 +113,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).not.toHaveValue('foo')`,
     },
     {
-      code: `expect(element).not.toHaveAttribute('aria-valuenow', 'foo')`,
+      code: `expect(element).not.toHaveAttribute('aria-valuenow', '5')`,
       errors,
-      output: `expect(element).not.toHaveValue('foo')`,
+      output: null,
     },
     {
       code: `expect(element).not.toHaveProperty("value", "foo")`,
@@ -108,9 +123,9 @@ ruleTester.run("prefer-to-have-value", rule, {
       output: `expect(element).not.toHaveValue("foo")`,
     },
     {
-      code: `expect(element).not.toHaveProperty("aria-valuenow", "foo")`,
+      code: `expect(element).not.toHaveProperty("aria-valuenow", "5")`,
       errors,
-      output: `expect(element).not.toHaveValue("foo")`,
+      output: null,
     },
     //==========================================================================
     {
@@ -126,7 +141,7 @@ ruleTester.run("prefer-to-have-value", rule, {
     {
       code: `expect(screen.getByRole("textbox")[ 'aria-valuenow'] /* comment */).toEqual("foo")`,
       errors,
-      output: `expect(screen.getByRole("textbox")  /* comment */).toHaveValue("foo")`,
+      output: `expect(screen.getByRole("textbox") /* comment */).toHaveValue("foo")`,
     },
     {
       code: `expect(screen.queryByRole("dropdown").value).toEqual("foo")`,
@@ -156,7 +171,7 @@ ruleTester.run("prefer-to-have-value", rule, {
     {
       code: `expect(screen.getByRole("textbox")[ 'aria-valuenow' ]).not.toEqual("foo")`,
       errors,
-      output: `expect(screen.getByRole("textbox")  ).not.toHaveValue("foo")`,
+      output: `expect(screen.getByRole("textbox")).not.toHaveValue("foo")`,
     },
     {
       code: `expect(screen.queryByRole("dropdown").value).not.toEqual("foo")`,

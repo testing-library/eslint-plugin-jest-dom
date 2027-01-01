@@ -3,9 +3,14 @@
  * @author Ben Monro
  */
 
-import { getEndWithParens, getQueryNodeFrom } from "../assignment-ast";
+import { getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
 import { isAsymmetricMatcher } from "../asymmetric-matcher";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -81,6 +86,10 @@ export const create = (context) => ({
     const [expectArg] = node.callee.object.arguments;
     const isTruthy = getExpectedBoolean(matcher, matcherArg);
 
+    if (!classValue) {
+      return;
+    }
+
     // without knowing the expected value we don't know if `.not` is needed
     if (isTruthy === null) {
       context.report({ node: matcher, messageId });
@@ -92,20 +101,17 @@ export const create = (context) => ({
       messageId,
       fix(fixer) {
         return [
-          fixer.removeRange([
-            getEndWithParens(context, checkedProp),
-            expectArg.range[1],
-          ]),
+          removeAccessorFixer(context, checkedProp, expectArg),
 
           fixer.replaceText(matcher, `${isTruthy ? "" : "not."}toHaveClass`),
           matcherArg
             ? fixer.replaceText(
                 matcherArg,
-                getSourceCode(context).getText(classValue),
+                getArgumentText(context, classValue),
               )
             : fixer.insertTextBefore(
                 getSourceCode(context).getTokenAfter(matcher, { skip: 1 }),
-                getSourceCode(context).getText(classValue),
+                getArgumentText(context, classValue),
               ),
         ];
       },
@@ -134,15 +140,9 @@ export const create = (context) => ({
           return;
         }
         return [
-          fixer.removeRange([
-            getEndWithParens(context, classNameProp.object),
-            expectArg.range[1],
-          ]),
+          removeAccessorFixer(context, classNameProp.object, expectArg),
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classValue,
-            getSourceCode(context).getText(classValue),
-          ),
+          fixer.replaceText(classValue, getArgumentText(context, classValue)),
         ];
       },
     });
@@ -191,10 +191,6 @@ export const create = (context) => ({
     }
 
     const sourceCode = getSourceCode(context);
-    // the `.` before `classList`, so parentheses around the element are kept
-    const classListDot = sourceCode.getTokenBefore(
-      classListValue.object.property,
-    );
     // the options go after the last argument, outside any parentheses
     // around it and before a trailing comma's closing `)`
     const closingParen = sourceCode.getLastToken(node);
@@ -206,7 +202,11 @@ export const create = (context) => ({
       node: matcher,
       messageId,
       fix: (fixer) => [
-        fixer.removeRange([classListDot.range[0], classListValue.range[1]]),
+        removeAccessorFixer(
+          context,
+          classListValue.object.object,
+          classListValue,
+        ),
         fixer.replaceText(matcher, "toHaveClass"),
         beforeClosingParen.value === ","
           ? fixer.insertTextAfter(beforeClosingParen, " { exact: true }")
@@ -225,7 +225,7 @@ export const create = (context) => ({
     const classNameProp = node.callee.object.arguments[0].object;
 
     const { isDTLQuery } = getQueryNodeFrom(context, classNameProp);
-    if (!isDTLQuery) {
+    if (!classValue || !isDTLQuery) {
       return;
     }
     // don't report here if using `expect.foo()`
@@ -250,17 +250,16 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([
-            getEndWithParens(context, classNameProp),
-            checkedProp.range[1],
-          ]),
-          fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classValue,
-            `${getSourceCode(context).getText(classValue)}${
-              matcher.name === "toContain" ? "" : ", { exact: true }"
-            }`,
+          removeAccessorFixer(
+            context,
+            classNameProp,
+            node.callee.object.arguments[0],
           ),
+          fixer.replaceText(matcher, "toHaveClass"),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValue),
+            ...(matcher.name === "toContain" ? [] : ["{ exact: true }"]),
+          ]),
         ];
       },
     });
@@ -270,8 +269,12 @@ export const create = (context) => ({
   [`CallExpression[callee.object.callee.name=expect][callee.object.arguments.0.property.name=/class(Name|List)/][callee.property.name=/to(Strict)?Equal$/][arguments.0.callee.object.name=expect]`](
     node,
   ) {
-    const className = node.callee.object.arguments[0].property;
     const [classValue] = node.arguments[0].arguments;
+
+    if (!classValue) {
+      return;
+    }
+
     const matcher = node.callee.property;
     const classNameProp = node.callee.object.arguments[0].object;
     const matcherArg = node.arguments[0].callee.property;
@@ -288,14 +291,15 @@ export const create = (context) => ({
           return;
         }
         return [
-          fixer.removeRange([
-            getEndWithParens(context, classNameProp),
-            className.range[1],
-          ]),
+          removeAccessorFixer(
+            context,
+            classNameProp,
+            node.callee.object.arguments[0],
+          ),
           fixer.replaceText(matcher, "toHaveClass"),
           fixer.replaceText(
             node.arguments[0],
-            `${getSourceCode(context).getText(classValue)}`,
+            getArgumentText(context, classValue),
           ),
         ];
       },
@@ -312,7 +316,7 @@ export const create = (context) => ({
     const classNameProp = node.callee.object.object.arguments[0].object;
 
     const { isDTLQuery } = getQueryNodeFrom(context, classNameProp);
-    if (!isDTLQuery) {
+    if (!classValue || !isDTLQuery) {
       return;
     }
     context.report({
@@ -327,17 +331,16 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([
-            getEndWithParens(context, classNameProp),
-            className.range[1],
-          ]),
-          fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classValue,
-            `${getSourceCode(context).getText(classValue)}${
-              matcher.name === "toContain" ? "" : ", { exact: true }"
-            }`,
+          removeAccessorFixer(
+            context,
+            classNameProp,
+            node.callee.object.object.arguments[0],
           ),
+          fixer.replaceText(matcher, "toHaveClass"),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValue),
+            ...(matcher.name === "toContain" ? [] : ["{ exact: true }"]),
+          ]),
         ];
       },
     });
@@ -375,10 +378,7 @@ export const create = (context) => ({
       fix(fixer) {
         return [
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classArg,
-            getSourceCode(context).getText(classValueArg),
-          ),
+          fixer.replaceText(classArg, getArgumentText(context, classValueArg)),
           fixer.replaceText(classValueArg, `{ exact: true }`),
         ];
       },
@@ -417,10 +417,7 @@ export const create = (context) => ({
       fix(fixer) {
         return [
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classArg,
-            getSourceCode(context).getText(classValueArg),
-          ),
+          fixer.replaceText(classArg, getArgumentText(context, classValueArg)),
           fixer.replaceText(classValueArg, `{ exact: true }`),
         ];
       },
@@ -436,6 +433,10 @@ export const create = (context) => ({
     const matcher = node.callee.property;
     const [classArg, classValue] = node.arguments;
     const classValueArg = classValue.arguments[0];
+
+    if (!classValueArg) {
+      return;
+    }
 
     const classNameValue = getSourceCode(context)
       .getText(classArg)
@@ -461,11 +462,9 @@ export const create = (context) => ({
       fix(fixer) {
         return [
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classArg,
-            getSourceCode(context).getText(classValueArg),
-          ),
-          fixer.removeRange([classArg.range[1], classValue.range[1]]),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValueArg),
+          ]),
         ];
       },
     });

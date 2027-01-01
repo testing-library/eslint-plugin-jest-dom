@@ -5,6 +5,23 @@ const errors = [{ messageId: "use-to-have-class" }];
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
 ruleTester.run("prefer-to-have-class", rule, {
   valid: [
+    `expect().toHaveAttribute("class", "foo")`,
+    `expect().not.toHaveAttribute("class", "foo")`,
+    `expect().toHaveProperty("className", "foo")`,
+    `expect().toHaveAttribute("class", expect.stringContaining("foo"))`,
+    `expect(getByRole("button").className).toBe()`,
+    `expect(getByRole("button").className).toContain()`,
+    `expect(getByRole("button").className).not.toBe()`,
+    `expect(getByRole("button").className).not.toContain()`,
+    `expect(getByRole("button").classList).toBe()`,
+    `expect(getByRole("button").classList).toContain()`,
+    `expect(getByRole("button").classList).not.toBe()`,
+    `expect(getByRole("button").classList).not.toContain()`,
+    `expect(el.classList.contains()).toBe(true)`,
+    `expect(el.classList.contains()).toBeTruthy()`,
+    `expect(getByRole("button").className).toEqual(expect.stringContaining())`,
+    `expect(getByRole("button")).toHaveAttribute("class", expect.stringContaining())`,
+    `expect(getByRole("button")).toHaveProperty("className", expect.stringContaining())`,
     `expect().toBe(true)`,
     // classList.length is not a class name
     `const el = screen.getByText("foo"); expect(el.classList.length).toBe(0)`,
@@ -63,6 +80,31 @@ ruleTester.run("prefer-to-have-class", rule, {
     `const el = screen.getByText("foo"); expect(el.classList[0]).not.toEqualCaseInsensitive("bar")`,
   ],
   invalid: [
+    {
+      code: `expect(getByRole("button").className).toBe(("foo"))`,
+      errors,
+      output: `expect(getByRole("button")).toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect(getByRole("button").className).not.toBe(("foo"))`,
+      errors,
+      output: `expect(getByRole("button")).not.toHaveClass("foo", { exact: true })`,
+    },
+    {
+      code: `expect(getByRole("button").className).toBe((a, b))`,
+      errors,
+      output: `expect(getByRole("button")).toHaveClass((a, b), { exact: true })`,
+    },
+    {
+      code: `expect(getByRole("button")).toHaveAttribute("class", (expect.stringContaining("foo")))`,
+      errors,
+      output: `expect(getByRole("button")).toHaveClass("foo")`,
+    },
+    {
+      code: `expect(getByRole("button").classList.contains((a, b))).toBe(true)`,
+      errors,
+      output: `expect(getByRole("button")).toHaveClass((a, b))`,
+    },
     {
       code: `expect((getByRole("button")).className).toBe("foo")`,
       errors,

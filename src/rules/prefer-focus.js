@@ -3,7 +3,7 @@
  * @author Ben Monro
  */
 
-import { getSourceCode } from "../context";
+import { getArgumentText, removeArgumentsFixer } from "../fixers";
 
 const variantsOfDoc = [
   // document:
@@ -25,27 +25,10 @@ export const meta = {
 };
 
 export const create = (context) => {
-  // removes everything between the parentheses, as the arguments can end with a comma
-  const replaceMatcher = (fixer, matcherCall) => {
-    const openingParen = getSourceCode(context).getTokenAfter(
-      matcherCall.callee,
-      (token) => token.value === "(",
-    );
-
-    return [
-      fixer.replaceText(matcherCall.callee.property, "toHaveFocus"),
-      fixer.replaceTextRange(
-        [openingParen.range[0], matcherCall.range[1]],
-        "()",
-      ),
-    ];
-  };
-
-  const getElementText = (element) => {
-    const text = getSourceCode(context).getText(element);
-
-    return element.type === "SequenceExpression" ? `(${text})` : text;
-  };
+  const replaceMatcher = (fixer, matcherCall) => [
+    fixer.replaceText(matcherCall.callee.property, "toHaveFocus"),
+    removeArgumentsFixer(context, matcherCall),
+  ];
 
   const reportActual = (node, matcher) => {
     const matcherCall = matcher.parent;
@@ -55,11 +38,19 @@ export const create = (context) => {
       return;
     }
 
+    // toHaveFocus throws if it's not given an element
+    if (matcherCall.arguments[0].value === null) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveFocus instead of checking activeElement`,
       fix: (fixer) => [
-        fixer.replaceText(node, getElementText(matcherCall.arguments[0])),
+        fixer.replaceText(
+          node,
+          getArgumentText(context, matcherCall.arguments[0]),
+        ),
         ...replaceMatcher(fixer, matcherCall),
       ],
     });

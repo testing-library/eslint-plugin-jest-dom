@@ -7,6 +7,12 @@ const errors = [
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
 ruleTester.run("prefer-to-have-style", rule, {
   valid: [
+    `expect(el.style).toHaveProperty()`,
+    `expect(el.style).toHaveProperty`,
+    `fn(expect(el.style).toHaveProperty)`,
+    `expect(el.style).not.toHaveProperty()`,
+    `expect(el.style).not.toHaveProperty`,
+    `fn(expect(el.style).not.toHaveProperty)`,
     `expect().toBe(true)`,
     `expect(el).toHaveStyle({foo:"bar"})`,
     `expect(el.style).toMatchSnapshot()`,
@@ -33,6 +39,16 @@ ruleTester.run("prefer-to-have-style", rule, {
     `expect(el.style).toHaveProperty("display", "")`,
     `expect(el.style).not.toHaveProperty("display", "")`,
     `expect(el).toHaveAttribute("style", "")`,
+    // these describe the whole style declaration, rather than being a style
+    `expect(el.style.cssText).toBe("color: red;")`,
+    `expect(el.style.cssText).not.toBe("color: red;")`,
+    `expect(el.style["cssText"]).toBe("color: red;")`,
+    `expect(el.style["cssText"]).not.toBe("color: red;")`,
+    `expect(el.style).toHaveProperty("cssText", "color: red;")`,
+    `expect(el.style).not.toHaveProperty("cssText", "color: red;")`,
+    `expect(el.style.length).toBe(1)`,
+    `expect(el.style.length).not.toBe(1)`,
+    `expect(el.style).toHaveProperty("length", 1)`,
     `React.useLayoutEffect(() => {
       if (foo) {
         document.body.setAttribute("style", "foo");
@@ -46,6 +62,160 @@ ruleTester.run("prefer-to-have-style", rule, {
     )`,
   ],
   invalid: [
+    {
+      code: `expect(el.style).toContain("color: red")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).not.toContain("color: red")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toContain("")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toContain(null)`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toContain(1)`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toContain("foo-1")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle({"foo-1": expect.anything()})`,
+    },
+    {
+      code: `expect(el.style[0]).toBe(true)`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style[0]).toBe("a b")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style["a b"]).toBe("c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style["a b"]).not.toBe("c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style[foo.bar]).toBe("c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style[foo.bar]).not.toBe("c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: "expect(el.style[`foo`]).toBe(bar)",
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: "expect(el).toHaveStyle(`foo: ${bar}`)",
+    },
+    {
+      code: 'expect(el.style[`foo`]).toBe("a`${b}")',
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: "expect(el).toHaveStyle(`foo: a\\`\\${b}`)",
+    },
+    {
+      code: `expect(el.style).toHaveProperty("a b", "c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).not.toHaveProperty("a b", "c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toHaveProperty(null, "c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toHaveProperty(...foo, "c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(el.style).toHaveProperty((a, b), "c")`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle({[(a, b)]: "c"})`,
+    },
+    {
+      code: `expect(el).toHaveAttribute("style", ("foo: bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle("foo: bar")`,
+    },
+    {
+      code: `expect(el.style).toHaveProperty("foo", ("bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).toHaveStyle({foo: "bar"})`,
+    },
+    {
+      code: `expect(el.style).not.toHaveProperty(("foo"), ("bar"))`,
+      errors: [
+        { message: "Use toHaveStyle instead of asserting on element style" },
+      ],
+      output: `expect(el).not.toHaveStyle({foo: "bar"})`,
+    },
     {
       code: `expect((el).style.foo).toBe("bar")`,
       errors,
@@ -278,9 +448,7 @@ ruleTester.run("prefer-to-have-style", rule, {
       `,
       errors,
       output: `
-        expect(myStencil({color: '--my-var'})).toHaveStyle(
-          {[myStencil.vars.color]: 'var(--my-var)'}
-        );
+        expect(myStencil({color: '--my-var'})).toHaveStyle({[myStencil.vars.color]: 'var(--my-var)'});
       `,
     },
     {
@@ -292,9 +460,7 @@ ruleTester.run("prefer-to-have-style", rule, {
       `,
       errors,
       output: `
-        expect(myStencil({color: '--my-var'})).not.toHaveStyle(
-          {[myStencil.vars.color]: 'var(--my-var)'}
-        );
+        expect(myStencil({color: '--my-var'})).not.toHaveStyle({[myStencil.vars.color]: 'var(--my-var)'});
       `,
     },
     // no autofix, the matcher doesn't accept asymmetric matchers

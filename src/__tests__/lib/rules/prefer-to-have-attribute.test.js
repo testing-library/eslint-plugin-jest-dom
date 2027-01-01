@@ -21,6 +21,14 @@ ruleTester.run("prefer-to-have-attribute", rule, {
     "expect().toBe(true)",
     "expect(element.foo).toBeTruthy()",
     "expect(element.getAttributeNode()).toBeNull()",
+    `expect(el.getAttribute("title")).toBe`,
+    `foo(expect(el.getAttribute("title")).toBe)`,
+    `foo(expect(el.getAttribute("title")).toBeNull)`,
+    `const matcher = expect(el.hasAttribute("title")).toBeTruthy`,
+    `expect(el.getAttribute("title")).toBe()`,
+    `expect(el.getAttribute("title")).toContain()`,
+    `expect(el.hasAttribute("title")).toEqual()`,
+    `expect(el.getAttribute()).toBeNull()`,
     `expect(element.getAttribute('foo')).toBeGreaterThan(2)`,
     `expect(element.getAttribute('foo')).toBeLessThan(2)`,
     // custom matchers like the ones from jest-extended
@@ -28,6 +36,55 @@ ruleTester.run("prefer-to-have-attribute", rule, {
   ],
 
   invalid: [
+    {
+      code: `expect(element.getAttribute("id")).toBe(("foo"))`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).toHaveAttribute("id", "foo")`,
+    },
+    {
+      code: `expect(element.getAttribute("id")).toBe((null))`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).not.toHaveAttribute("id")`,
+    },
+    {
+      code: `expect(element.getAttribute("id")).toContain(("foo"))`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).toHaveAttribute("id", expect.stringContaining("foo"))`,
+    },
+    {
+      code: `expect(element.getAttribute("id")).toMatch((/foo/))`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).toHaveAttribute("id", expect.stringMatching(/foo/))`,
+    },
+    {
+      code: `expect(element.hasAttribute((a, b))).toBe(true)`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on hasAttribute" },
+      ],
+      output: `expect(element).toHaveAttribute((a, b))`,
+    },
+    {
+      code: `expect(element.getAttribute((a, b))).toBe("foo")`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).toHaveAttribute((a, b), "foo")`,
+    },
+    {
+      code: `expect(element.getAttribute((a, b))).toBeNull()`,
+      errors: [
+        { message: "Use toHaveAttribute instead of asserting on getAttribute" },
+      ],
+      output: `expect(element).not.toHaveAttribute((a, b))`,
+    },
     {
       code: `expect((element).getAttribute('foo')).toBe('bar')`,
       errors: [

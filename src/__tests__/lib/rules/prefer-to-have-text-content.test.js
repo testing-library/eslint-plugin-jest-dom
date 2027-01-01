@@ -18,6 +18,18 @@ import * as rule from "../../../rules/prefer-to-have-text-content";
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
 ruleTester.run("prefer-to-have-text-content", rule, {
   valid: [
+    `expect(element.textContent).toContain()`,
+    `expect(element.textContent).toContain`,
+    `fn(expect(element.textContent).toContain)`,
+    `expect(element.textContent).toMatch()`,
+    `expect(element.textContent).toMatch`,
+    `fn(expect(element.textContent).toMatch)`,
+    `expect(element.textContent).not.toContain()`,
+    `expect(element.textContent).not.toContain`,
+    `fn(expect(element.textContent).not.toContain)`,
+    `expect(element.textContent).not.toMatch()`,
+    `expect(element.textContent).not.toMatch`,
+    `fn(expect(element.textContent).not.toMatch)`,
     `expect().toBe(true)`,
     `expect(string).toBe("foo")`,
     `expect(element).toHaveTextContent("foo")`,
@@ -28,6 +40,56 @@ ruleTester.run("prefer-to-have-text-content", rule, {
   ],
 
   invalid: [
+    {
+      code: `expect(element.textContent).toContain(null)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.textContent).toMatch(null)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.textContent).not.toContain(null)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.textContent).not.toMatch(null)`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.textContent).toContain((a, b))`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: `expect(element).toHaveTextContent((new RegExp((a, b))))`,
+    },
     {
       code: `expect((element).textContent).toBe("foo")`,
       errors: [
