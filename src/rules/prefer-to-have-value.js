@@ -29,6 +29,9 @@ export const meta = {
 };
 const messageId = "use-to-have-value";
 
+// roles that can have `aria-valuenow`, but that `toHaveValue` has no support for
+const rolesWithoutValue = ["scrollbar", "separator"];
+
 export const create = (context) => {
   // toHaveValue doesn't accept a matcher like `expect.stringContaining()`
   const hasUnsupportedMatcher = (node) =>
@@ -161,6 +164,18 @@ export const create = (context) => {
       node,
     ) {
       const matcher = node.callee.property;
+
+      if (node.arguments[0].value === "aria-valuenow") {
+        const expectCall = node.callee.object.object ?? node.callee.object;
+        const [element] = expectCall.arguments;
+        const { query, queryArg } = element
+          ? getQueryNodeFrom(context, element)
+          : {};
+
+        if (/ByRole$/.test(query) && rolesWithoutValue.includes(queryArg)) {
+          return;
+        }
+      }
 
       context.report({
         messageId,
