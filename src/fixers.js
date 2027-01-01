@@ -27,14 +27,24 @@ export const removeAccessorFixer = (context, object, node) => {
 };
 
 /**
- * Removes all the arguments from the given function call, including any
- * parentheses around them and a trailing comma.
+ * Replaces all the arguments of the given function call with the given source
+ * texts, including any parentheses around them and a trailing comma.
  */
-export const removeArgumentsFixer = (context, call) => {
+export const replaceArgumentsFixer = (context, call, args) => {
   const openingParen = getSourceCode(context).getTokenAfter(
     call.callee,
     (token) => token.value === "(",
   );
 
-  return { range: [openingParen.range[0], call.range[1]], text: "()" };
+  return {
+    range: [openingParen.range[0], call.range[1]],
+    text: `(${args.join(", ")})`,
+  };
 };
+
+/**
+ * Removes all the arguments from the given function call, including any
+ * parentheses around them and a trailing comma.
+ */
+export const removeArgumentsFixer = (context, call) =>
+  replaceArgumentsFixer(context, call, []);

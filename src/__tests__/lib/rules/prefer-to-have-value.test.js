@@ -73,6 +73,16 @@ ruleTester.run("prefer-to-have-value", rule, {
   ],
   invalid: [
     {
+      code: `expect(element).toHaveAttribute("value", ("foo"))`,
+      errors,
+      output: `expect(element).toHaveValue("foo")`,
+    },
+    {
+      code: `expect(element).not.toHaveProperty(("value"), (a, b))`,
+      errors,
+      output: `expect(element).not.toHaveValue((a, b))`,
+    },
+    {
       code: `expect(element).toHaveAttribute('value', 'foo')`,
       errors,
       output: `expect(element).toHaveValue('foo')`,
