@@ -38,6 +38,11 @@ export const create = (context) => {
       return;
     }
 
+    // toHaveFocus throws if it's not given an element
+    if (matcherCall.arguments[0].value === null) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveFocus instead of checking activeElement`,

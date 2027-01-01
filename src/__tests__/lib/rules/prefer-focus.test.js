@@ -18,6 +18,10 @@ ruleTester.run("prefer-focus", rule, {
     `expect(document.activeElement).toBe`,
     `expect(document.activeElement).toBe()`,
     `expect(document.activeElement).not.toBe()`,
+    `expect(document.activeElement).toBe(null)`,
+    `expect(document.activeElement).not.toBe(null)`,
+    `expect(document.activeElement).toEqual(null)`,
+    `expect(window.document.activeElement).not.toStrictEqual(null)`,
   ],
 
   invalid: [
