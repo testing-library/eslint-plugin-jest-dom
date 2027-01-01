@@ -152,7 +152,7 @@ export const create = (context) => {
         fix(fixer) {
           // this property will be compared as a string or a number depending on the
           // element's type, which we cannot determine so just skip autofixing entirely
-          if (prop.value === "aria-valuenow") {
+          if (node.arguments[0].value === "aria-valuenow") {
             return null;
           }
 
