@@ -36,19 +36,6 @@ expect(element.value).toBeGreaterThan(2);
 expect(element.value).toBeLessThan(2);
 ```
 
-Checks of the `aria-valuenow` attribute are reported, but not autofixed, because
-the expected value depends on the element. `toHaveValue` compares with a number
-for a `<div>` with the role `meter`, `progressbar`, `slider` or `spinbutton`,
-and with a string for an `<input type="range">`:
-
-```js
-// <div role="slider" aria-valuenow="5"></div>
-expect(element).toHaveValue(5);
-
-// <input type="range" value="5" aria-valuenow="5" />
-expect(element).toHaveValue("5");
-```
-
 ## When Not To Use It
 
 If you don't care about using built in matchers for checking attributes on dom

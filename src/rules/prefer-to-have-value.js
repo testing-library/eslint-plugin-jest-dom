@@ -155,8 +155,8 @@ export const create = (context) => {
         node,
 
         fix(fixer) {
-          // toHaveValue() compares it with a number for elements like
-          // <div role="slider">, but with a string for <input type="range">
+          // this property will be compared as a string or a number depending on the
+          // element's type, which we cannot determine so just skip autofixing entirely
           if (prop.value === "aria-valuenow") {
             return null;
           }
