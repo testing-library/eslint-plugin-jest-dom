@@ -236,7 +236,7 @@ export const create = (context) => ({
     const classNameProp = node.callee.object.arguments[0].object;
 
     const { isDTLQuery } = getQueryNodeFrom(context, classNameProp);
-    if (!isDTLQuery) {
+    if (!classValue || !isDTLQuery) {
       return;
     }
     // don't report here if using `expect.foo()`
@@ -324,7 +324,7 @@ export const create = (context) => ({
     const classNameProp = node.callee.object.object.arguments[0].object;
 
     const { isDTLQuery } = getQueryNodeFrom(context, classNameProp);
-    if (!isDTLQuery) {
+    if (!classValue || !isDTLQuery) {
       return;
     }
     context.report({
