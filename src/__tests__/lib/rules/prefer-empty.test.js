@@ -15,7 +15,7 @@ import * as rule from "../../../rules/prefer-empty";
 // Tests
 //------------------------------------------------------------------------------
 
-const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2015 } });
+const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2017 } });
 ruleTester.run("prefer-empty", rule, {
   valid: [
     `expect().toBe(true)`,
@@ -52,6 +52,55 @@ ruleTester.run("prefer-empty", rule, {
   ],
 
   invalid: [
+    {
+      code: `expect(element.innerHTML).toBe('',)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.innerHTML).toBe((''))`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.innerHTML).not.toBe('',)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).not.toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.innerHTML === '').toBe(true,)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.firstChild === null).toBe(false,)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).not.toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.firstChild).toBe(null,)`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).toBeEmptyDOMElement()`,
+    },
+    {
+      code: `expect(element.firstChild).not.toBe((null))`,
+      errors: [
+        { message: "Use toBeEmptyDOMElement instead of checking inner html." },
+      ],
+      output: `expect(element).not.toBeEmptyDOMElement()`,
+    },
     {
       code: `expect((element).innerHTML === '').toBe(true)`,
       errors: [
