@@ -32,10 +32,10 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         node.arguments[1].type !== "Literal" ||
         (value || "").toLowerCase() === "true" ||
         node.arguments[1].value === "" ||
-        // disabled="disabled", aria attributes only accept "true"
+        // any string sets a native attribute, even disabled="false"
         (node.callee.property.name === "toHaveAttribute" &&
           !node.arguments[0].value.startsWith("aria-") &&
-          value === node.arguments[0].value);
+          value !== null);
 
       // use the negated preference if we're using a falsy value, or a truthy
       // value with `.not`
@@ -149,7 +149,11 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
               node.arguments.length === 1 ||
               correctFunction === `not.${mixedPreferred}` ||
               (incorrectFunction === "toHaveProperty" &&
-                typeof node.arguments[1].value === "boolean");
+                typeof node.arguments[1].value === "boolean") ||
+              // "true" is the only value that sets an aria attribute
+              (incorrectFunction === "toHaveAttribute" &&
+                node.arguments[0].value.startsWith("aria-") &&
+                node.arguments[1].value === "true");
 
             if (!isSafe) {
               return null;
