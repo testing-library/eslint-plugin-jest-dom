@@ -4,7 +4,11 @@
  */
 
 import { getQueryNodeFrom } from "../assignment-ast";
-import { getSourceCode } from "../context";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -44,7 +48,7 @@ export const create = (context) => {
     [`CallExpression[callee.property.name=/to(Be|(Strict)?Equal)$/][callee.object.arguments.0.property.name=value][callee.object.callee.name=expect]`](
       node,
     ) {
-      const valueProp = node.callee.object.arguments[0].property;
+      const valueNode = node.callee.object.arguments[0];
       const matcher = node.callee.property;
       const queryNode = node.callee.object.arguments[0].object;
 
@@ -54,8 +58,7 @@ export const create = (context) => {
           node,
           fix(fixer) {
             return [
-              fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
-              fixer.remove(valueProp),
+              removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
             ];
           },
@@ -69,7 +72,7 @@ export const create = (context) => {
     [`CallExpression[callee.property.name=/to(Be|(Strict)?Equal)$/][callee.object.arguments.0.property.value='aria-valuenow'][callee.object.callee.name=expect]`](
       node,
     ) {
-      const valueProp = node.callee.object.arguments[0].property;
+      const valueNode = node.callee.object.arguments[0];
       const matcher = node.callee.property;
       const queryNode = node.callee.object.arguments[0].object;
 
@@ -79,9 +82,7 @@ export const create = (context) => {
           node,
           fix(fixer) {
             return [
-              fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
-              fixer.remove(getSourceCode(context).getTokenAfter(valueProp)),
-              fixer.remove(valueProp),
+              removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
             ];
           },
@@ -96,7 +97,7 @@ export const create = (context) => {
       node,
     ) {
       const queryNode = node.callee.object.object.arguments[0].object;
-      const valueProp = node.callee.object.object.arguments[0].property;
+      const valueNode = node.callee.object.object.arguments[0];
       const matcher = node.callee.property;
 
       if (isValidQueryNode(queryNode)) {
@@ -105,10 +106,7 @@ export const create = (context) => {
           node,
           fix(fixer) {
             return [
-              fixer.removeRange([
-                getSourceCode(context).getTokenBefore(valueProp).range[0],
-                valueProp.range[1],
-              ]),
+              removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
             ];
           },
@@ -123,7 +121,7 @@ export const create = (context) => {
       node,
     ) {
       const queryNode = node.callee.object.object.arguments[0].object;
-      const valueProp = node.callee.object.object.arguments[0].property;
+      const valueNode = node.callee.object.object.arguments[0];
       const matcher = node.callee.property;
 
       if (isValidQueryNode(queryNode)) {
@@ -132,9 +130,7 @@ export const create = (context) => {
           node,
           fix(fixer) {
             return [
-              fixer.remove(getSourceCode(context).getTokenBefore(valueProp)),
-              fixer.remove(getSourceCode(context).getTokenAfter(valueProp)),
-              fixer.remove(valueProp),
+              removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
             ];
           },
@@ -148,16 +144,27 @@ export const create = (context) => {
       node,
     ) {
       const matcher = node.callee.property;
-      const [prop, value] = node.arguments;
 
       context.report({
         messageId,
         node,
 
         fix(fixer) {
+          // this property will be compared as a string or a number depending on the
+          // element's type, which we cannot determine so just skip autofixing entirely
+          if (node.arguments[0].value === "aria-valuenow") {
+            return null;
+          }
+
           return [
             fixer.replaceText(matcher, "toHaveValue"),
-            fixer.removeRange([prop.range[0], value.range[0]]),
+            replaceArgumentsFixer(
+              context,
+              node,
+              node.arguments
+                .slice(1)
+                .map((arg) => getArgumentText(context, arg)),
+            ),
           ];
         },
       });

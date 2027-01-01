@@ -21,7 +21,7 @@ Examples of **incorrect** code for this rule:
 ```js
 expect(element).toHaveAttribute("value", "foo");
 expect(element).toHaveProperty("value", "foo");
-expect(element).toHaveProperty("aria-valuenow", "foo");
+expect(element).toHaveAttribute("aria-valuenow", "5");
 expect(element.value).toBe("foo");
 expect(element["aria-valuenow"]).toBe("foo");
 expect(element.value).not.toEqual("foo");

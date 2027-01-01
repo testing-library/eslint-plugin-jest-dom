@@ -128,6 +128,8 @@ const valid = [
   `
   const element =  getByText('value')
   expect(element).toBe.truthy`,
+  `const element = getByText('value'); fn(expect(element).toBeNull)`,
+  `const element = getByText('value'); fn(expect(element).not.toBeNull)`,
   `
   const element =  getByText('value')
   expect(element).toBeInTheDocument`,
@@ -210,34 +212,38 @@ const invalid = [
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(0,2,3//comment
 )`,
-    `expect(screen.getByRole('foo')).not.toBeInTheDocument(//comment
-)`,
+    `expect(screen.getByRole('foo')).not.toBeInTheDocument()`,
   ),
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(1,2,3,//comment
 )`,
-    `expect(screen.getByRole('foo')).toBeInTheDocument(//comment
-)`,
+    `expect(screen.getByRole('foo')).toBeInTheDocument()`,
   ),
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(0,2,//comment
 3,4)`,
-    `expect(screen.getByRole('foo')).not.toBeInTheDocument(//comment
-)`,
+    `expect(screen.getByRole('foo')).not.toBeInTheDocument()`,
   ),
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(1,2,//comment
 3,4,)`,
-    `expect(screen.getByRole('foo')).toBeInTheDocument(//comment
-)`,
+    `expect(screen.getByRole('foo')).toBeInTheDocument()`,
   ),
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(0,2/*comment*/,3)`,
-    `expect(screen.getByRole('foo')).not.toBeInTheDocument(/*comment*/)`,
+    `expect(screen.getByRole('foo')).not.toBeInTheDocument()`,
   ),
   invalidCase(
     `expect(screen.getAllByRole('foo')).toHaveLength(1,2,/*comment*/3,)`,
-    `expect(screen.getByRole('foo')).toBeInTheDocument(/*comment*/)`,
+    `expect(screen.getByRole('foo')).toBeInTheDocument()`,
+  ),
+  invalidCase(
+    `expect(screen.queryByText('foo')).toBe((null))`,
+    `expect(screen.queryByText('foo')).not.toBeInTheDocument()`,
+  ),
+  invalidCase(
+    `expect(screen.queryByText('foo')).not.toBe((null),)`,
+    `expect(screen.queryByText('foo')).toBeInTheDocument()`,
   ),
   // Report invalid combination of *By* query with .toHaveLength(1) assertion
   // and suggest fixes by:
@@ -250,6 +256,24 @@ const invalid = [
       allQuery: "getAllByText",
     },
     `expect(screen.getAllByText('foo')).toHaveLength(1)`,
+    `expect(screen.getByText('foo')).toBeInTheDocument()`,
+  ),
+  invalidCaseWithSuggestions(
+    `expect(screen.getByText('foo')).toHaveLength(1,)`,
+    {
+      query: "getByText",
+      allQuery: "getAllByText",
+    },
+    `expect(screen.getAllByText('foo')).toHaveLength(1,)`,
+    `expect(screen.getByText('foo')).toBeInTheDocument()`,
+  ),
+  invalidCaseWithSuggestions(
+    `expect(screen.getByText('foo')).toHaveLength((1))`,
+    {
+      query: "getByText",
+      allQuery: "getAllByText",
+    },
+    `expect(screen.getAllByText('foo')).toHaveLength((1))`,
     `expect(screen.getByText('foo')).toBeInTheDocument()`,
   ),
   invalidCaseWithSuggestions(

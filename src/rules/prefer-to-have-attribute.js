@@ -2,8 +2,11 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
-import { getEndWithParens } from "../assignment-ast";
-import { getSourceCode } from "../context";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -20,26 +23,37 @@ export const meta = {
   fixable: "code",
 };
 
+function isIncomplete(node, requiresMatcherArgument) {
+  const matcher = node.parent.parent;
+  const matcherCall = matcher.parent;
+
+  return (
+    matcherCall.type !== "CallExpression" ||
+    matcherCall.callee !== matcher ||
+    (requiresMatcherArgument && matcherCall.arguments.length === 0) ||
+    node.arguments.length === 0
+  );
+}
+
 export const create = (context) => ({
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeNull/]`](
     node,
   ) {
+    if (isIncomplete(node, false)) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.callee.object),
-          node.range[1],
-        ]),
+        removeAccessorFixer(context, node.callee.object, node),
         fixer.replaceTextRange(
           [
             node.parent.parent.property.range[0],
             node.parent.parent.parent.range[1],
           ],
-          `not.toHaveAttribute(${getSourceCode(context).getText(
-            node.arguments[0],
-          )})`,
+          `not.toHaveAttribute(${getArgumentText(context, node.arguments[0])})`,
         ),
       ],
     });
@@ -47,60 +61,51 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
     node,
   ) {
-    const sourceCode = getSourceCode(context);
+    if (isIncomplete(node, true)) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.callee.object),
-          node.range[1],
-        ]),
+        removeAccessorFixer(context, node.callee.object, node),
         fixer.replaceText(node.parent.parent.property, "toHaveAttribute"),
-        fixer.replaceText(
-          node.parent.parent.parent.arguments[0],
-          `${sourceCode.getText(
-            node.arguments[0],
-          )}, expect.string${node.parent.parent.property.name.slice(
+        replaceArgumentsFixer(context, node.parent.parent.parent, [
+          getArgumentText(context, node.arguments[0]),
+          `expect.string${node.parent.parent.property.name.slice(
             2,
-          )}ing(${sourceCode.getText(node.parent.parent.parent.arguments[0])})`,
-        ),
+          )}ing(${getArgumentText(context, node.parent.parent.parent.arguments[0])})`,
+        ]),
       ],
     });
   },
   [`CallExpression[callee.property.name='getAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
     node,
   ) {
-    const arg = node.parent.parent.parent.arguments;
-    const isNull = arg.length > 0 && arg[0].value === null;
+    if (isIncomplete(node, true)) {
+      return;
+    }
 
-    const sourceCode = getSourceCode(context);
+    const matcherCall = node.parent.parent.parent;
+    const isNull = matcherCall.arguments[0].value === null;
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
-      fix: (fixer) => {
-        const lastFixer = isNull
-          ? fixer.replaceText(
-              node.parent.parent.parent.arguments[0],
-              sourceCode.getText(node.arguments[0]),
-            )
-          : fixer.insertTextBefore(
-              node.parent.parent.parent.arguments[0],
-              `${sourceCode.getText(node.arguments[0])}, `,
-            );
-
-        return [
-          fixer.removeRange([
-            getEndWithParens(context, node.callee.object),
-            node.range[1],
-          ]),
-          fixer.replaceText(
-            node.parent.parent.property,
-            `${isNull ? "not." : ""}toHaveAttribute`,
-          ),
-          lastFixer,
-        ];
-      },
+      fix: (fixer) => [
+        removeAccessorFixer(context, node.callee.object, node),
+        fixer.replaceText(
+          node.parent.parent.property,
+          `${isNull ? "not." : ""}toHaveAttribute`,
+        ),
+        replaceArgumentsFixer(context, matcherCall, [
+          getArgumentText(context, node.arguments[0]),
+          ...(isNull
+            ? []
+            : [getArgumentText(context, matcherCall.arguments[0])]),
+        ]),
+      ],
     });
   },
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeNull|toBeUndefined|toBeDefined/]`](
@@ -122,15 +127,16 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBe$|to(Strict)?Equal/]`](
     node,
   ) {
+    if (isIncomplete(node, true)) {
+      return;
+    }
+
     if (typeof node.parent.parent.parent.arguments[0].value === "boolean") {
       context.report({
         node: node.parent,
         message: `Use toHaveAttribute instead of asserting on hasAttribute`,
         fix: (fixer) => [
-          fixer.removeRange([
-            getEndWithParens(context, node.callee.object),
-            node.range[1],
-          ]),
+          removeAccessorFixer(context, node.callee.object, node),
           fixer.replaceText(
             node.parent.parent.property,
             `${
@@ -141,7 +147,7 @@ export const create = (context) => ({
           ),
           fixer.replaceText(
             node.parent.parent.parent.arguments[0],
-            getSourceCode(context).getText(node.arguments[0]),
+            getArgumentText(context, node.arguments[0]),
           ),
         ],
       });
@@ -155,14 +161,15 @@ export const create = (context) => ({
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeTruthy|toBeFalsy/]`](
     node,
   ) {
+    if (isIncomplete(node, false)) {
+      return;
+    }
+
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on hasAttribute`,
       fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.callee.object),
-          node.range[1],
-        ]),
+        removeAccessorFixer(context, node.callee.object, node),
         fixer.replaceTextRange(
           [
             node.parent.parent.property.range[0],
@@ -170,9 +177,7 @@ export const create = (context) => ({
           ],
           `${
             node.parent.parent.property.name === "toBeFalsy" ? "not." : ""
-          }toHaveAttribute(${getSourceCode(context).getText(
-            node.arguments[0],
-          )})`,
+          }toHaveAttribute(${getArgumentText(context, node.arguments[0])})`,
         ),
       ],
     });

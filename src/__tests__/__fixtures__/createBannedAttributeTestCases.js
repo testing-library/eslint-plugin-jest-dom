@@ -278,6 +278,8 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attribute }) => {
 
   return {
     valid: [
+      `expect().toHaveAttribute("${attribute}")`,
+      `expect().toHaveProperty("${attribute}", true)`,
       `expect().toBe(true)`,
       `expect().not.toHaveProperty('value', 'foo')`,
       `const el = screen.getByText("foo"); expect(el).not.toHaveProperty('value', 'foo')`,
