@@ -93,6 +93,10 @@ export const create = (context) => ({
     const [expectArg] = node.callee.object.arguments;
     const isTruthy = getExpectedBoolean(matcher, matcherArg);
 
+    if (!classValue) {
+      return;
+    }
+
     // without knowing the expected value we don't know if `.not` is needed
     if (isTruthy === null) {
       context.report({ node: matcher, messageId });
@@ -272,6 +276,11 @@ export const create = (context) => ({
     node,
   ) {
     const [classValue] = node.arguments[0].arguments;
+
+    if (!classValue) {
+      return;
+    }
+
     const matcher = node.callee.property;
     const classNameProp = node.callee.object.arguments[0].object;
     const matcherArg = node.arguments[0].callee.property;
@@ -429,6 +438,10 @@ export const create = (context) => ({
     const matcher = node.callee.property;
     const [classArg, classValue] = node.arguments;
     const classValueArg = classValue.arguments[0];
+
+    if (!classValueArg) {
+      return;
+    }
 
     const classNameValue = getSourceCode(context)
       .getText(classArg)
