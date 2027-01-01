@@ -2,8 +2,8 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
-import { getEndWithParens, getMatcherArguments } from "../assignment-ast";
-import { getSourceCode } from "../context";
+import { getMatcherArguments } from "../assignment-ast";
+import { getArgumentText, removeAccessorFixer } from "../fixers";
 
 export const meta = {
   docs: {
@@ -25,7 +25,7 @@ export const create = (context) => ({
       return;
     }
 
-    const expectedArgSource = getSourceCode(context).getText(expectedArg);
+    const expectedArgSource = getArgumentText(context, expectedArg);
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
@@ -36,10 +36,7 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceTextRange(
             node.parent.parent.property.range,
             "toHaveTextContent",
@@ -67,10 +64,7 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.object),
-          node.property.range[1],
-        ]),
+        removeAccessorFixer(context, node.object, node),
         fixer.replaceTextRange(
           node.parent.parent.property.range,
           "toHaveTextContent",
@@ -85,10 +79,7 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => [
-        fixer.removeRange([
-          getEndWithParens(context, node.object),
-          node.property.range[1],
-        ]),
+        removeAccessorFixer(context, node.object, node),
         fixer.replaceTextRange(
           node.parent.parent.parent.property.range,
           "toHaveTextContent",
@@ -105,7 +96,7 @@ export const create = (context) => ({
       return;
     }
 
-    const expectedArgSource = getSourceCode(context).getText(expectedArg);
+    const expectedArgSource = getArgumentText(context, expectedArg);
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
@@ -116,10 +107,7 @@ export const create = (context) => ({
         }
 
         return [
-          fixer.removeRange([
-            getEndWithParens(context, node.object),
-            node.property.range[1],
-          ]),
+          removeAccessorFixer(context, node.object, node),
           fixer.replaceTextRange(
             node.parent.parent.parent.property.range,
             "toHaveTextContent",

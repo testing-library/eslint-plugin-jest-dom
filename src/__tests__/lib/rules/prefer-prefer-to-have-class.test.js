@@ -81,6 +81,11 @@ ruleTester.run("prefer-to-have-class", rule, {
   ],
   invalid: [
     {
+      code: `expect(getByRole("button").classList.contains((a, b))).toBe(true)`,
+      errors,
+      output: `expect(getByRole("button")).toHaveClass((a, b))`,
+    },
+    {
       code: `expect((getByRole("button")).className).toBe("foo")`,
       errors,
       output: `expect((getByRole("button"))).toHaveClass("foo", { exact: true })`,
