@@ -2,7 +2,11 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
-import { getArgumentText, removeAccessorFixer } from "../fixers";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -67,12 +71,12 @@ export const create = (context) => ({
       fix: (fixer) => [
         removeAccessorFixer(context, node.callee.object, node),
         fixer.replaceText(node.parent.parent.property, "toHaveAttribute"),
-        fixer.replaceText(
-          node.parent.parent.parent.arguments[0],
-          `${getArgumentText(context, node.arguments[0])}, expect.string${node.parent.parent.property.name.slice(
+        replaceArgumentsFixer(context, node.parent.parent.parent, [
+          getArgumentText(context, node.arguments[0]),
+          `expect.string${node.parent.parent.property.name.slice(
             2,
           )}ing(${getArgumentText(context, node.parent.parent.parent.arguments[0])})`,
-        ),
+        ]),
       ],
     });
   },
@@ -83,31 +87,25 @@ export const create = (context) => ({
       return;
     }
 
-    const isNull = node.parent.parent.parent.arguments[0].value === null;
+    const matcherCall = node.parent.parent.parent;
+    const isNull = matcherCall.arguments[0].value === null;
 
     context.report({
       node: node.parent,
       message: `Use toHaveAttribute instead of asserting on getAttribute`,
-      fix: (fixer) => {
-        const lastFixer = isNull
-          ? fixer.replaceText(
-              node.parent.parent.parent.arguments[0],
-              getArgumentText(context, node.arguments[0]),
-            )
-          : fixer.insertTextBefore(
-              node.parent.parent.parent.arguments[0],
-              `${getArgumentText(context, node.arguments[0])}, `,
-            );
-
-        return [
-          removeAccessorFixer(context, node.callee.object, node),
-          fixer.replaceText(
-            node.parent.parent.property,
-            `${isNull ? "not." : ""}toHaveAttribute`,
-          ),
-          lastFixer,
-        ];
-      },
+      fix: (fixer) => [
+        removeAccessorFixer(context, node.callee.object, node),
+        fixer.replaceText(
+          node.parent.parent.property,
+          `${isNull ? "not." : ""}toHaveAttribute`,
+        ),
+        replaceArgumentsFixer(context, matcherCall, [
+          getArgumentText(context, node.arguments[0]),
+          ...(isNull
+            ? []
+            : [getArgumentText(context, matcherCall.arguments[0])]),
+        ]),
+      ],
     });
   },
   [`CallExpression[callee.property.name='hasAttribute'][parent.callee.name='expect'][parent.parent.property.name=/toBeNull|toBeUndefined|toBeDefined/]`](

@@ -5,7 +5,11 @@
 
 import { getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
-import { getArgumentText, removeAccessorFixer } from "../fixers";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -260,12 +264,10 @@ export const create = (context) => ({
             node.callee.object.arguments[0],
           ),
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classValue,
-            `${getArgumentText(context, classValue)}${
-              matcher.name === "toContain" ? "" : ", { exact: true }"
-            }`,
-          ),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValue),
+            ...(matcher.name === "toContain" ? [] : ["{ exact: true }"]),
+          ]),
         ];
       },
     });
@@ -340,12 +342,10 @@ export const create = (context) => ({
             node.callee.object.object.arguments[0],
           ),
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(
-            classValue,
-            `${getArgumentText(context, classValue)}${
-              matcher.name === "toContain" ? "" : ", { exact: true }"
-            }`,
-          ),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValue),
+            ...(matcher.name === "toContain" ? [] : ["{ exact: true }"]),
+          ]),
         ];
       },
     });
@@ -467,8 +467,9 @@ export const create = (context) => ({
       fix(fixer) {
         return [
           fixer.replaceText(matcher, "toHaveClass"),
-          fixer.replaceText(classArg, getArgumentText(context, classValueArg)),
-          fixer.removeRange([classArg.range[1], classValue.range[1]]),
+          replaceArgumentsFixer(context, node, [
+            getArgumentText(context, classValueArg),
+          ]),
         ];
       },
     });

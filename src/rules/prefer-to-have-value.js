@@ -4,7 +4,11 @@
  */
 
 import { getQueryNodeFrom } from "../assignment-ast";
-import { removeAccessorFixer } from "../fixers";
+import {
+  getArgumentText,
+  removeAccessorFixer,
+  replaceArgumentsFixer,
+} from "../fixers";
 
 //------------------------------------------------------------------------------
 // Rule Definition
@@ -140,7 +144,6 @@ export const create = (context) => {
       node,
     ) {
       const matcher = node.callee.property;
-      const [prop, value] = node.arguments;
 
       context.report({
         messageId,
@@ -149,7 +152,13 @@ export const create = (context) => {
         fix(fixer) {
           return [
             fixer.replaceText(matcher, "toHaveValue"),
-            fixer.removeRange([prop.range[0], value.range[0]]),
+            replaceArgumentsFixer(
+              context,
+              node,
+              node.arguments
+                .slice(1)
+                .map((arg) => getArgumentText(context, arg)),
+            ),
           ];
         },
       });
