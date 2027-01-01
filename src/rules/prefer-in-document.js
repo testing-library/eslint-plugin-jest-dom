@@ -101,7 +101,11 @@ export const create = (context) => {
     negatedMatcher,
     expect,
   }) {
-    if (matcherNode.parent.parent.type !== "CallExpression") {
+    // bail if the matcher is not being called, including when it is an argument
+    if (
+      matcherNode.parent.parent.type !== "CallExpression" ||
+      matcherNode.parent.parent.callee !== matcherNode.parent
+    ) {
       return;
     }
 
