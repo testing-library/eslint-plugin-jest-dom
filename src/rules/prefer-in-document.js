@@ -7,6 +7,7 @@
 
 import { queries } from "../queries";
 import { getAssignmentForIdentifier } from "../assignment-ast";
+import { getScope } from "../context";
 import { removeArgumentsFixer } from "../fixers";
 
 export const meta = {
@@ -72,6 +73,37 @@ function getDTLQueryIdentifierNode(callExpressionNode) {
   return callExpressionNode.callee.property;
 }
 
+/**
+ * Whether the array returned by the query is needed outside of this assertion,
+ * because it's used elsewhere, or because `expression` is one of its elements
+ */
+function needsArray(context, node, expression) {
+  switch (expression.type) {
+    case "Identifier": {
+      const variable = getScope(context, node).set.get(expression.name);
+      if (!variable) {
+        return true;
+      }
+      return (
+        variable.references.filter((ref) => ref.isRead()).length > 1 ||
+        variable.references.some(
+          ({ identifier, writeExpr }) =>
+            writeExpr &&
+            // the parents differ in `[row] = rows` and `for (const row of rows)`
+            (writeExpr.parent !== identifier.parent ||
+              needsArray(context, node, writeExpr)),
+        )
+      );
+    }
+    case "AwaitExpression":
+      return needsArray(context, node, expression.argument);
+    case "CallExpression":
+      return false;
+    default:
+      return true;
+  }
+}
+
 export const create = (context) => {
   const alternativeMatchers =
     /^(toHaveLength|toBeDefined|toBeNil|toBeNullable|toBeNull|toBe|toEqual|toBeTruthy|toBeFalsy)$/;
@@ -100,6 +132,7 @@ export const create = (context) => {
     matcherArguments,
     negatedMatcher,
     expect,
+    variableNode,
   }) {
     // bail if the matcher is not being called, including when it is an argument
     if (
@@ -190,6 +223,15 @@ export const create = (context) => {
         messageId: "use-document",
         loc: matcherNode.loc,
         fix(fixer) {
+          // `rows[0]` breaks when `rows` is no longer an array
+          if (
+            variableNode &&
+            query.includes("All") &&
+            needsArray(context, variableNode, variableNode)
+          ) {
+            return null;
+          }
+
           const operations = [
             // Remove any arguments in the matcher
             removeArgumentsFixer(context, matcherNode.parent.parent),
@@ -277,6 +319,7 @@ export const create = (context) => {
         matcherNode,
         matcherArguments,
         expect,
+        variableNode: node.object.object.arguments[0],
       });
     },
     // const foo = <query> expect(foo).<matcher>
@@ -305,6 +348,7 @@ export const create = (context) => {
         queryNode: queryIdentifierNode,
         matcherNode,
         matcherArguments,
+        variableNode: node.object.arguments[0],
       });
     },
     // expect(await <query>).<matcher>

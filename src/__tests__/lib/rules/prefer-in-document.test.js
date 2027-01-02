@@ -643,6 +643,87 @@ const invalid = [
      span = getByText('foo') as HTMLSpanElement
   expect(span).toBeInTheDocument()`,
   ),
+  // the variable holds an array that is used elsewhere, so *AllBy* has to stay
+  invalidCase(
+    `const rows = screen.getAllByRole('row');
+  expect(rows).toBeTruthy();
+  fireEvent.click(rows[0]);`,
+    null,
+  ),
+  invalidCase(
+    `const rows = queryAllByRole('row');
+  expect(rows).not.toBeNull();
+  expect(rows).toHaveLength(3);`,
+    null,
+  ),
+  invalidCase(
+    `const rows = screen.getAllByRole('row');
+  const alias = rows;
+  expect(alias).toBeTruthy();
+  fireEvent.click(rows[0]);`,
+    null,
+  ),
+  invalidCase(
+    `const rows = screen.getAllByRole('row');
+  const alias = rows;
+  expect(alias).toBeTruthy();`,
+    `const rows = screen.getByRole('row');
+  const alias = rows;
+  expect(alias).toBeInTheDocument();`,
+  ),
+  invalidCase(
+    `const rows = screen.getAllByRole('row') as HTMLElement[];
+  expect(rows).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `let rows;
+  rows = previousRows;
+  rows = screen.getAllByRole('row');
+  expect(rows).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `const rows = await screen.findAllByRole('row');
+  expect(rows).toBeTruthy();`,
+    `const rows = await screen.findByRole('row');
+  expect(rows).toBeInTheDocument();`,
+  ),
+  // the variable holds one element of the array
+  invalidCase(
+    `const [row] = screen.getAllByRole('row');
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `let row;
+  [row] = screen.getAllByRole('row');
+  expect(row).not.toBeNull();`,
+    null,
+  ),
+  invalidCase(
+    `const row = screen.getAllByRole('row')[0];
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `const rows = await screen.findAllByRole('row');
+  const row = rows[0];
+  expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `for (const row of screen.getAllByRole('row')) expect(row).toBeTruthy();`,
+    null,
+  ),
+  invalidCase(
+    `const row = screen.getByRole('row');
+  expect(row).toBeTruthy();
+  fireEvent.click(row);`,
+    `const row = screen.getByRole('row');
+  expect(row).toBeInTheDocument();
+  fireEvent.click(row);`,
+  ),
 ];
 
 const ruleTester = new RuleTester({
