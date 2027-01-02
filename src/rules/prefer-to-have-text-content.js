@@ -2,6 +2,7 @@
  * @fileoverview prefer toHaveAttribute over checking  getAttribute/hasAttribute
  * @author Ben Monro
  */
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 import { getMatcherArguments } from "../assignment-ast";
 import { getArgumentText, removeAccessorFixer } from "../fixers";
 
@@ -13,6 +14,13 @@ export const meta = {
     recommended: true,
   },
   fixable: "code",
+};
+
+// toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`
+const canFix = (matcher) => {
+  const args = getMatcherArguments(matcher);
+
+  return args.length > 0 && !args.some(isAsymmetricMatcher);
 };
 
 export const create = (context) => ({
@@ -63,13 +71,18 @@ export const create = (context) => ({
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
-      fix: (fixer) => [
-        removeAccessorFixer(context, node.object, node),
-        fixer.replaceTextRange(
-          node.parent.parent.property.range,
-          "toHaveTextContent",
-        ),
-      ],
+      fix: (fixer) => {
+        if (!canFix(node.parent.parent)) {
+          return null;
+        }
+        return [
+          removeAccessorFixer(context, node.object, node),
+          fixer.replaceTextRange(
+            node.parent.parent.property.range,
+            "toHaveTextContent",
+          ),
+        ];
+      },
     });
   },
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toBe$|to(Strict)?Equal$/]`](
@@ -78,13 +91,18 @@ export const create = (context) => ({
     context.report({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
-      fix: (fixer) => [
-        removeAccessorFixer(context, node.object, node),
-        fixer.replaceTextRange(
-          node.parent.parent.parent.property.range,
-          "toHaveTextContent",
-        ),
-      ],
+      fix: (fixer) => {
+        if (!canFix(node.parent.parent.parent)) {
+          return null;
+        }
+        return [
+          removeAccessorFixer(context, node.object, node),
+          fixer.replaceTextRange(
+            node.parent.parent.parent.property.range,
+            "toHaveTextContent",
+          ),
+        ];
+      },
     });
   },
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name='not'][parent.parent.parent.property.name=/toContain$|toMatch$/]`](

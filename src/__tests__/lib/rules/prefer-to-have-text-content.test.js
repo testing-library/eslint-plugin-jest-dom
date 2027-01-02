@@ -291,5 +291,47 @@ ruleTester.run("prefer-to-have-text-content", rule, {
       ],
       output: `expect(element).not.toHaveTextContent(/\\$42\\/month\\?/)`,
     },
+    // no autofix, the matcher doesn't accept asymmetric matchers
+    {
+      code: `expect(element.textContent).toEqual(expect.stringContaining("foo"))`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `expect(element.textContent).not.toEqual(expect.stringContaining("foo"))`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    // no autofix, the matcher isn't called here
+    {
+      code: `const check = expect(element.textContent).toEqual; check("foo");`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
+    {
+      code: `const check = expect(element.textContent).not.toEqual; check("foo");`,
+      errors: [
+        {
+          message:
+            "Use toHaveTextContent instead of asserting on DOM node attributes",
+        },
+      ],
+      output: null,
+    },
   ],
 });

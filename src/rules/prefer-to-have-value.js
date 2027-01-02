@@ -4,6 +4,7 @@
  */
 
 import { getQueryNodeFrom } from "../assignment-ast";
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 import {
   getArgumentText,
   removeAccessorFixer,
@@ -29,6 +30,10 @@ export const meta = {
 const messageId = "use-to-have-value";
 
 export const create = (context) => {
+  // toHaveValue doesn't accept a matcher like `expect.stringContaining()`
+  const hasUnsupportedMatcher = (node) =>
+    node.arguments.some(isAsymmetricMatcher);
+
   function isValidQueryNode(nodeWithValueProp) {
     const { query, queryArg, isDTLQuery } = getQueryNodeFrom(
       context,
@@ -57,6 +62,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
@@ -81,6 +89,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
@@ -105,6 +116,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
@@ -129,6 +143,9 @@ export const create = (context) => {
           messageId,
           node,
           fix(fixer) {
+            if (hasUnsupportedMatcher(node)) {
+              return null;
+            }
             return [
               removeAccessorFixer(context, queryNode, valueNode),
               fixer.replaceText(matcher, "toHaveValue"),
@@ -150,6 +167,9 @@ export const create = (context) => {
         node,
 
         fix(fixer) {
+          if (hasUnsupportedMatcher(node)) {
+            return null;
+          }
           // this property will be compared as a string or a number depending on the
           // element's type, which we cannot determine so just skip autofixing entirely
           if (node.arguments[0].value === "aria-valuenow") {

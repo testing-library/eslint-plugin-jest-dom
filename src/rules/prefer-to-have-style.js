@@ -4,6 +4,7 @@
  */
 import { getMatcherArguments } from "../assignment-ast";
 import { getSourceCode } from "../context";
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 import {
   getArgumentText,
   removeAccessorFixer,
@@ -216,6 +217,10 @@ export const create = (context) => {
         node: node.arguments[0],
         message: "Use toHaveStyle instead of asserting on element style",
         fix(fixer) {
+          // toHaveStyle doesn't accept a matcher like `expect.stringContaining()`
+          if (isAsymmetricMatcher(node.arguments[1])) {
+            return null;
+          }
           return [
             fixer.replaceText(node.callee.property, "toHaveStyle"),
             replaceArgumentsFixer(

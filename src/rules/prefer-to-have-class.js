@@ -5,6 +5,7 @@
 
 import { getQueryNodeFrom } from "../assignment-ast";
 import { getSourceCode } from "../context";
+import { isAsymmetricMatcher } from "../asymmetric-matcher";
 import {
   getArgumentText,
   removeAccessorFixer,
@@ -37,18 +38,6 @@ const isClassListIndex = ({ property }) => {
     typeof key === "number" ||
     (typeof key === "string" && /^(0|[1-9]\d*)$/.test(key))
   );
-};
-
-// `expect.stringContaining(...)`, `expect.not.stringMatching(...)`, `expect.any(...)`, etc.
-const isAsymmetricMatcher = (node) => {
-  if (node.type !== "CallExpression") {
-    return false;
-  }
-  let callee = node.callee;
-  while (callee.type === "MemberExpression") {
-    callee = callee.object;
-  }
-  return callee.type === "Identifier" && callee.name === "expect";
 };
 
 /**
@@ -253,7 +242,10 @@ export const create = (context) => ({
       node: matcher,
       messageId,
       fix(fixer) {
-        if (checkedProp.name === "classList" && matcher.name !== "toContain") {
+        if (
+          (checkedProp.name === "classList" && matcher.name !== "toContain") ||
+          isAsymmetricMatcher(classValue)
+        ) {
           return;
         }
 
@@ -331,7 +323,10 @@ export const create = (context) => ({
       node: matcher,
       messageId,
       fix(fixer) {
-        if (className.name === "classList" && matcher.name !== "toContain") {
+        if (
+          (className.name === "classList" && matcher.name !== "toContain") ||
+          isAsymmetricMatcher(classValue)
+        ) {
           return;
         }
 
