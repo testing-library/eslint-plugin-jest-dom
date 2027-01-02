@@ -17,6 +17,16 @@ import * as rule from "../../../rules/prefer-to-have-value";
 const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2020 } });
 
 const errors = [{ messageId: "use-to-have-value" }];
+const suggestValues = (...suggestions) => [
+  {
+    messageId: "use-to-have-value",
+    suggestions: suggestions.map(([value, output]) => ({
+      messageId: "replace-with-to-have-value",
+      data: { value },
+      output,
+    })),
+  },
+];
 ruleTester.run("prefer-to-have-value", rule, {
   valid: [
     `expect().toBe(true)`,
@@ -89,12 +99,18 @@ ruleTester.run("prefer-to-have-value", rule, {
     },
     {
       code: `expect(element).toHaveAttribute('aria-valuenow', '5')`,
-      errors,
+      errors: suggestValues(
+        [`'5'`, `expect(element).toHaveValue('5')`],
+        [`5`, `expect(element).toHaveValue(5)`],
+      ),
       output: null,
     },
     {
       code: `expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "5")`,
-      errors,
+      errors: suggestValues(
+        [`"5"`, `expect(screen.getByRole("progressbar")).toHaveValue("5")`],
+        [`5`, `expect(screen.getByRole("progressbar")).toHaveValue(5)`],
+      ),
       output: null,
     },
     {
@@ -104,7 +120,10 @@ ruleTester.run("prefer-to-have-value", rule, {
     },
     {
       code: `expect(element).toHaveProperty("aria-valuenow", "5")`,
-      errors,
+      errors: suggestValues(
+        [`"5"`, `expect(element).toHaveValue("5")`],
+        [`5`, `expect(element).toHaveValue(5)`],
+      ),
       output: null,
     },
     {
@@ -114,7 +133,10 @@ ruleTester.run("prefer-to-have-value", rule, {
     },
     {
       code: `expect(element).not.toHaveAttribute('aria-valuenow', '5')`,
-      errors,
+      errors: suggestValues(
+        [`'5'`, `expect(element).not.toHaveValue('5')`],
+        [`5`, `expect(element).not.toHaveValue(5)`],
+      ),
       output: null,
     },
     {
@@ -124,6 +146,53 @@ ruleTester.run("prefer-to-have-value", rule, {
     },
     {
       code: `expect(element).not.toHaveProperty("aria-valuenow", "5")`,
+      errors: suggestValues(
+        [`"5"`, `expect(element).not.toHaveValue("5")`],
+        [`5`, `expect(element).not.toHaveValue(5)`],
+      ),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("aria-valuenow", "-2.50")`,
+      errors: suggestValues(
+        [`"-2.50"`, `expect(element).toHaveValue("-2.50")`],
+        [`-2.5`, `expect(element).toHaveValue(-2.5)`],
+      ),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute(("aria-valuenow"), ("5"),)`,
+      errors: suggestValues(
+        [`"5"`, `expect(element).toHaveValue("5")`],
+        [`5`, `expect(element).toHaveValue(5)`],
+      ),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveProperty("aria-valuenow", 5)`,
+      errors: suggestValues(
+        [`"5"`, `expect(element).toHaveValue("5")`],
+        [`5`, `expect(element).toHaveValue(5)`],
+      ),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("aria-valuenow", "")`,
+      errors: suggestValues([`""`, `expect(element).toHaveValue("")`]),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("aria-valuenow", "foo")`,
+      errors: suggestValues([`"foo"`, `expect(element).toHaveValue("foo")`]),
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("aria-valuenow", value)`,
+      errors,
+      output: null,
+    },
+    {
+      code: `expect(element).toHaveAttribute("aria-valuenow", null)`,
       errors,
       output: null,
     },
