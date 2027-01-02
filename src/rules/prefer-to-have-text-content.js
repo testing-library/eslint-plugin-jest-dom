@@ -16,11 +16,12 @@ export const meta = {
   fixable: "code",
 };
 
-// toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`,
-// and a matcher that isn't called has no arguments to check
-const canFix = (matcherCall) =>
-  matcherCall.type === "CallExpression" &&
-  !matcherCall.arguments.some(isAsymmetricMatcher);
+// toHaveTextContent doesn't accept a matcher like `expect.stringContaining()`
+const canFix = (matcher) => {
+  const args = getMatcherArguments(matcher);
+
+  return args.length > 0 && !args.some(isAsymmetricMatcher);
+};
 
 export const create = (context) => ({
   [`MemberExpression[property.name='textContent'][parent.callee.name='expect'][parent.parent.property.name=/toContain$|toMatch$/]`](
@@ -71,7 +72,7 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
-        if (!canFix(node.parent.parent.parent)) {
+        if (!canFix(node.parent.parent)) {
           return null;
         }
         return [
@@ -91,7 +92,7 @@ export const create = (context) => ({
       node: node.parent,
       message: `Use toHaveTextContent instead of asserting on DOM node attributes`,
       fix: (fixer) => {
-        if (!canFix(node.parent.parent.parent.parent)) {
+        if (!canFix(node.parent.parent.parent)) {
           return null;
         }
         return [
