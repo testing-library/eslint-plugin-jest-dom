@@ -26,22 +26,20 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         return negated ? `not.${mixedPreferred}` : mixedPreferred;
       }
 
-      // use the negated preference if we're _not_ using a truthy value,
-      // or we have been told we're negated // todo: this might be a bug?
-      if (
-        negated ||
-        !(
-          node.arguments.length === 1 ||
-          node.arguments[1].value === true ||
-          node.arguments[1].type !== "Literal" ||
-          (value || "").toLowerCase() === "true" ||
-          node.arguments[1].value === ""
-        )
-      ) {
-        return negatedPreferred;
-      }
+      const isTruthyValue =
+        node.arguments.length === 1 ||
+        node.arguments[1].value === true ||
+        node.arguments[1].type !== "Literal" ||
+        (value || "").toLowerCase() === "true" ||
+        node.arguments[1].value === "" ||
+        // any string sets a native attribute, even disabled="false"
+        (node.callee.property.name === "toHaveAttribute" &&
+          !node.arguments[0].value.startsWith("aria-") &&
+          value !== null);
 
-      return preferred;
+      // use the negated preference if we're using a falsy value, or a truthy
+      // value with `.not`
+      return isTruthyValue === negated ? negatedPreferred : preferred;
     };
 
     const isBannedArg = (node) =>
@@ -102,10 +100,7 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
           matcher === "toBeFalsy" ||
           matcher === "toBeFalse" ||
           (isComparison && !isUnknownValue && matcherArg !== true);
-        const correctFunction = getCorrectFunctionFor(
-          node.callee.object,
-          isNegated,
-        );
+        const correctFunction = isNegated ? negatedPreferred : preferred;
         context.report({
           node,
           message: `Use ${correctFunction}() instead of checking .${name} directly`,
@@ -146,11 +141,29 @@ export default ({ preferred, negatedPreferred, mixedPreferred, attributes }) =>
         context.report({
           message,
           node,
-          fix: (fixer) =>
-            fixer.replaceTextRange(
+          fix: (fixer) => {
+            // `.not.toHaveAttribute("disabled", "true")` also passes for
+            // disabled="", and `.not.toHaveProperty("disabled", "false")`
+            // passes for any boolean
+            const isSafe =
+              node.arguments.length === 1 ||
+              correctFunction === `not.${mixedPreferred}` ||
+              (incorrectFunction === "toHaveProperty" &&
+                typeof node.arguments[1].value === "boolean") ||
+              // "true" is the only value that sets an aria attribute
+              (incorrectFunction === "toHaveAttribute" &&
+                node.arguments[0].value.startsWith("aria-") &&
+                node.arguments[1].value === "true");
+
+            if (!isSafe) {
+              return null;
+            }
+
+            return fixer.replaceTextRange(
               [node.callee.object.property.range[0], node.range[1]],
               `${correctFunction}()`,
-            ),
+            );
+          },
         });
       },
       "CallExpression[callee.object.callee.name='expect'][callee.property.name=/toHaveProperty|toHaveAttribute/]"(
